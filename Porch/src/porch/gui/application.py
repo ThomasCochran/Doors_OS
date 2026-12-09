@@ -50,6 +50,69 @@ def apply_accent_color(display=None) -> Gtk.CssProvider | None:
     return provider
 
 
+# Where desktops keep the light/dark choice. libadwaita already follows the system
+# through the desktop portal, but on Cinnamon that depends on which portal answers, so
+# Porch also reads these itself. doors-mode sets all of them.
+DARK_MODE_KEYS = (
+    ("org.x.apps.portal", "color-scheme"),  # Cinnamon's XApp portal: prefer-dark
+    ("org.gnome.desktop.interface", "color-scheme"),  # GNOME / GTK portal: prefer-dark
+    ("org.cinnamon.desktop.interface", "gtk-theme"),  # e.g. Fluent-Dark
+    ("org.gnome.desktop.interface", "gtk-theme"),  # e.g. Adwaita-dark
+)
+
+
+def is_dark_value(value: str) -> bool:
+    """``prefer-dark``, ``Fluent-Dark``, ``Adwaita-dark``… (but not ``prefer-light``)."""
+    return "dark" in (value or "").lower()
+
+
+def desktop_settings(keys=DARK_MODE_KEYS) -> list[tuple[Gio.Settings, str]]:
+    """The (settings, key) pairs from ``keys`` that exist on this computer."""
+    source = Gio.SettingsSchemaSource.get_default()
+    found, cache = [], {}
+    for schema_id, key in keys:
+        schema = source.lookup(schema_id, True) if source else None
+        if schema is None or not schema.has_key(key):
+            continue
+        if schema_id not in cache:
+            cache[schema_id] = Gio.Settings.new(schema_id)
+        found.append((cache[schema_id], key))
+    return found
+
+
+class DarkModeFollower:
+    """Keeps Porch light or dark: as the person chose in Preferences, or like the desktop.
+
+    "system" never forces light: if the desktop's settings don't say dark, libadwaita
+    still gets its say (through the portal), so a dark desktop elsewhere still works.
+    """
+
+    def __init__(self, appearance: str = "system", sources=None, style_manager=None):
+        self.style_manager = style_manager or Adw.StyleManager.get_default()
+        self.sources = desktop_settings() if sources is None else sources
+        self.appearance = appearance
+        for settings, key in self.sources:
+            settings.connect(f"changed::{key}", lambda *_args: self.update())
+        self.update()
+
+    def desktop_is_dark(self) -> bool:
+        return any(is_dark_value(settings.get_string(key)) for settings, key in self.sources)
+
+    def wanted_scheme(self) -> Adw.ColorScheme:
+        if self.appearance == "light":
+            return Adw.ColorScheme.FORCE_LIGHT
+        if self.appearance == "dark" or self.desktop_is_dark():
+            return Adw.ColorScheme.FORCE_DARK
+        return Adw.ColorScheme.DEFAULT
+
+    def set_appearance(self, appearance: str) -> None:
+        self.appearance = appearance
+        self.update()
+
+    def update(self) -> None:
+        self.style_manager.set_color_scheme(self.wanted_scheme())
+
+
 class PorchApplication(Adw.Application):
     __gtype_name__ = "PorchApplication"
 
@@ -60,6 +123,9 @@ class PorchApplication(Adw.Application):
         Adw.Application.do_startup(self)
         Gtk.Window.set_default_icon_name(APP_ID)
         apply_accent_color()
+        from porch.core.config import load_settings
+
+        self.dark_mode = DarkModeFollower(load_settings().appearance)
         add_app_actions(self)
 
     def do_activate(self) -> None:
@@ -112,7 +178,15 @@ def add_app_actions(app: Gtk.Application) -> None:
         act.connect("activate", lambda *_args: callback())
         app.add_action(act)
 
-    action("preferences", lambda: present(PreferencesDialog(), app.get_active_window()))
+    def saved(settings) -> None:
+        follower = getattr(app, "dark_mode", None)
+        if follower is not None:
+            follower.set_appearance(settings.appearance)
+
+    action(
+        "preferences",
+        lambda: present(PreferencesDialog(on_saved=saved), app.get_active_window()),
+    )
     action("about", lambda: present(about_dialog(), app.get_active_window()))
     action("shortcuts", lambda: present(shortcuts_window(), app.get_active_window()))
     action("quit", app.quit)

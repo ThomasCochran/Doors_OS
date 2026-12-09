@@ -213,3 +213,13 @@ def test_deb_packages_are_named_by_package_not_summary(isolated_xdg):
     assert [a.app_id for a in filter_apps(list(apps.values()), "web browser")] == [
         "google-chrome-stable"
     ]
+
+
+def test_unknown_appearance_falls_back_to_system(isolated_xdg):
+    import json
+
+    from porch.core.config import load_settings, settings_file
+
+    settings_file().parent.mkdir(parents=True, exist_ok=True)
+    settings_file().write_text(json.dumps({"appearance": "purple"}))
+    assert load_settings().appearance == "system"

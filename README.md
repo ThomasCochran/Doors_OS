@@ -7,7 +7,7 @@
 **A friendly Linux desktop for people coming from Windows.** One solid Ubuntu LTS base, a
 thin layer of Doors settings and apps on top, and no terminal needed in everyday use.
 
-> **Doors is brand new (version 0.1.5).** Right now you build it yourself: you install
+> **Doors is brand new (version 0.1.6).** Right now you build it yourself: you install
 > Ubuntu Server, and a setup script called Carpentor turns it into Doors. Soon Doors will
 > be a real operating system with its own installer: download it, put it on a USB stick,
 > install, done. Until then, expect rough edges and big changes.
@@ -106,8 +106,9 @@ Installing apps is where most people give up on Linux. Porch is Doors' answer: t
 - **Safe by default:** installs just for you without a password, asks before adding any
   new app source, never quietly downgrades an app, and explains problems (no internet,
   full disk, damaged file) in words a person can act on.
-- **For everyone:** works with the keyboard and screen readers, and follows light/dark mode.
-  Its buttons use the Doors green.
+- **For everyone:** works with the keyboard and screen readers, and switches between light
+  and dark along with Doors (or stays light or dark: Porch menu → **Preferences** →
+  **Appearance**). Its buttons use the Doors green.
 
 More in [Porch's README](Porch/README.md).
 

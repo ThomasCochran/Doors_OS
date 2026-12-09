@@ -8,6 +8,11 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from porch import APP_ID, __version__
 from porch.core.config import Settings, load_settings, save_settings
 
+APPEARANCE_CHOICES = [
+    ("system", "Follow the system"),
+    ("light", "Light"),
+    ("dark", "Dark"),
+]
 SCOPE_CHOICES = [
     ("user", "Just me (no password needed)"),
     ("system", "Everyone on this computer (needs a password)"),
@@ -51,6 +56,15 @@ class PreferencesDialog(_dialog_base()):
         page.add(install)
 
         display = Adw.PreferencesGroup(title="Display")
+        self.appearance_row = Adw.ComboRow(
+            title="Appearance",
+            subtitle="Light or dark. Following the system switches along with Dark Mode.",
+            model=Gtk.StringList.new([label for _key, label in APPEARANCE_CHOICES]),
+        )
+        looks = [key for key, _label in APPEARANCE_CHOICES]
+        self.appearance_row.set_selected(looks.index(self.settings.appearance))
+        self.appearance_row.connect("notify::selected", self._changed)
+        display.add(self.appearance_row)
         self.advanced_row = Adw.SwitchRow(
             title="Show advanced details",
             subtitle="Technical names of permissions, runtimes and errors.",
@@ -64,6 +78,7 @@ class PreferencesDialog(_dialog_base()):
     def _changed(self, *_args) -> None:
         self.settings.install_scope = SCOPE_CHOICES[self.scope_row.get_selected()][0]
         self.settings.show_advanced = self.advanced_row.get_active()
+        self.settings.appearance = APPEARANCE_CHOICES[self.appearance_row.get_selected()][0]
         self.save()
 
     def save(self) -> None:

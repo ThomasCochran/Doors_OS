@@ -15,6 +15,7 @@ from porch.core.paths import config_dir
 log = get_logger("config")
 
 SCOPES = ("user", "system")
+APPEARANCES = ("system", "light", "dark")
 
 
 @dataclass
@@ -22,6 +23,7 @@ class Settings:
     install_scope: str = "user"  # "user" (just me) or "system" (everyone)
     appimage_folder: str = ""  # empty = ~/Applications
     show_advanced: bool = False  # technical details (permission keys, ref names…)
+    appearance: str = "system"  # "system" (follow the desktop), "light" or "dark"
 
     @property
     def appimage_path(self) -> Path:
@@ -55,6 +57,8 @@ def load_settings(path: Path | None = None) -> Settings:
     if not isinstance(settings.appimage_folder, str):
         settings.appimage_folder = ""
     settings.show_advanced = bool(settings.show_advanced)
+    if settings.appearance not in APPEARANCES:
+        settings.appearance = "system"
     return settings
 
 

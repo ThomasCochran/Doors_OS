@@ -165,6 +165,8 @@ gsettings set org.cinnamon.desktop.interface gtk-theme "$T"
 gsettings set org.cinnamon.desktop.wm.preferences theme "$T"
 gsettings set org.cinnamon.desktop.interface icon-theme "$I"
 gsettings set org.x.apps.portal color-scheme "$S" 2>/dev/null || true
+# GTK4/libadwaita apps (Porch too) may ask the GTK portal instead, which reads this one.
+gsettings set org.gnome.desktop.interface color-scheme "$S" 2>/dev/null || true
 # nemo-desktop only reads the theme when it starts. Quit it, wait until the old copy is
 # really gone (starting too early leaves none running), then start a fresh one.
 if pgrep -x nemo-desktop >/dev/null; then
@@ -232,6 +234,11 @@ step "6. Default settings (wallpaper, theme, desktop icons, default apps)"
   if grep -qs 'id="org.x.apps.portal"' /usr/share/glib-2.0/schemas/*.xml; then
     echo
     echo '[org.x.apps.portal]'
+    echo "color-scheme='$DOORS_SCHEME'"
+  fi
+  if grep -qs 'id="org.gnome.desktop.interface"' /usr/share/glib-2.0/schemas/*.xml; then
+    echo
+    echo '[org.gnome.desktop.interface]'
     echo "color-scheme='$DOORS_SCHEME'"
   fi
 } | write_file 644 /usr/share/glib-2.0/schemas/90_doors.gschema.override

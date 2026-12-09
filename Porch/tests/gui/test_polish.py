@@ -221,3 +221,82 @@ def test_accent_color_is_doors_green():
         window.destroy()
         Gtk.StyleContext.remove_provider_for_display(display, provider)
         Gtk.StyleContext.remove_provider_for_display(display, system)
+
+
+class FakeDesktopSettings:
+    """Stands in for a Gio.Settings: get_string() and changed::KEY signals."""
+
+    def __init__(self, **values):
+        self.values = values
+        self.handlers = []
+
+    def get_string(self, key):
+        return self.values.get(key.replace("-", "_"), "")
+
+    def connect(self, signal, callback):
+        self.handlers.append((signal, callback))
+
+    def set(self, key, value):
+        self.values[key.replace("-", "_")] = value
+        for signal, callback in self.handlers:
+            if signal == f"changed::{key}":
+                callback(self, key)
+
+
+class FakeStyleManager:
+    def __init__(self):
+        self.scheme = None
+
+    def set_color_scheme(self, scheme):
+        self.scheme = scheme
+
+
+def test_dark_mode_follows_the_desktop_live():
+    """Doors' Dark Mode / Light Mode (doors-mode) switches Porch while it's open."""
+    from gi.repository import Adw
+
+    from porch.gui.application import DarkModeFollower, is_dark_value
+
+    assert is_dark_value("prefer-dark") and is_dark_value("Fluent-Dark")
+    assert not is_dark_value("prefer-light") and not is_dark_value("Fluent-Light")
+    cinnamon = FakeDesktopSettings(gtk_theme="Fluent-Light")
+    portal = FakeDesktopSettings(color_scheme="prefer-light")
+    style = FakeStyleManager()
+    follower = DarkModeFollower(
+        "system", sources=[(cinnamon, "gtk-theme"), (portal, "color-scheme")], style_manager=style
+    )
+    # Light desktop: don't force light, let libadwaita (the portal) have its say too.
+    assert style.scheme == Adw.ColorScheme.DEFAULT
+    cinnamon.set("gtk-theme", "Fluent-Dark")
+    assert style.scheme == Adw.ColorScheme.FORCE_DARK
+    cinnamon.set("gtk-theme", "Fluent-Light")
+    portal.set("color-scheme", "prefer-dark")  # either sign of dark is enough
+    assert style.scheme == Adw.ColorScheme.FORCE_DARK
+    # The person's own choice in Preferences wins over the desktop.
+    follower.set_appearance("light")
+    assert style.scheme == Adw.ColorScheme.FORCE_LIGHT
+    follower.set_appearance("dark")
+    portal.set("color-scheme", "prefer-light")
+    assert style.scheme == Adw.ColorScheme.FORCE_DARK
+    follower.set_appearance("system")
+    assert style.scheme == Adw.ColorScheme.DEFAULT
+
+
+def test_dark_mode_without_any_desktop_settings():
+    """Other desktops (no Cinnamon/GNOME keys): libadwaita alone decides."""
+    from gi.repository import Adw
+
+    from porch.gui.application import DarkModeFollower
+
+    style = FakeStyleManager()
+    DarkModeFollower("system", sources=[], style_manager=style)
+    assert style.scheme == Adw.ColorScheme.DEFAULT
+
+
+def test_appearance_preference_is_saved(isolated_xdg):
+    saved = []
+    prefs = PreferencesDialog(on_saved=saved.append)
+    assert prefs.appearance_row.get_selected() == 0  # Follow the system
+    prefs.appearance_row.set_selected(2)
+    assert load_settings().appearance == "dark"
+    assert saved[-1].appearance == "dark"
