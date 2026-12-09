@@ -7,7 +7,7 @@
 **A friendly Linux desktop for people coming from Windows.** One solid Ubuntu LTS base, a
 thin layer of Doors settings and apps on top, and no terminal needed in everyday use.
 
-> **Doors is brand new (version 0.1.4).** Right now you build it yourself: you install
+> **Doors is brand new (version 0.1.5).** Right now you build it yourself: you install
 > Ubuntu Server, and a setup script called Carpentor turns it into Doors. Soon Doors will
 > be a real operating system with its own installer: download it, put it on a USB stick,
 > install, done. Until then, expect rough edges and big changes.

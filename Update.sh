@@ -50,7 +50,14 @@ info() { printf '   %s\n' "$1"; }
 warn() { printf '\033[1;33m   ! %s\033[0m\n' "$1"; }
 die()  { printf '\033[1;31m✘ %s\033[0m\n' "$1" >&2; exit 1; }
 # Read KEY from a KEY=value file (empty if the file or the key is missing).
-read_key() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -n1; }
+# A missing file is normal (Doors from before /etc/doors-release): it must not count as
+# an error, or set -e quietly ends Update right there.
+read_key() {
+  [[ -r $1 ]] || return 0
+  sed -n "s/^$2=//p" "$1" | head -n1 || true
+}
+# Never stop without saying why (replaced by one that names the log, once there is one).
+trap 'die "Update stopped at line $LINENO."' ERR
 
 # ── preflight ────────────────────────────────────────────────────────────
 [[ $EUID -ne 0 ]] || die "Run Update as your normal user, not with sudo. It asks for the password itself."
@@ -171,3 +178,4 @@ if [[ $SETUP == 1 || -e /var/run/reboot-required ]]; then
     [[ ${answer:-y} =~ ^[Yy]$ ]] && sudo systemctl reboot
   fi
 fi
+exit 0
