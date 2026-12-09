@@ -38,7 +38,13 @@ def is_online(url: str = FLATHUB_REPO_URL, timeout: float = 6.0) -> bool:
     on networks NetworkManager doesn't manage it often says "no network" while the
     internet works fine, which made Porch refuse to install anything.
     """
-    request = urllib.request.Request(url, method="HEAD")
+    if not url:
+        url = FLATHUB_REPO_URL  # nothing to check against: ask Flathub instead
+    try:
+        request = urllib.request.Request(url, method="HEAD")
+    except ValueError as exc:  # not a web address at all
+        log.info("offline check skipped for %r: %s", url, exc)
+        return True
     try:
         with urllib.request.urlopen(request, timeout=timeout):
             return True

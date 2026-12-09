@@ -5,9 +5,47 @@ from __future__ import annotations
 
 import sys
 
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gdk, Gio, Gtk
 
 from porch import APP_ID
+
+# Doors green. Porch's buttons (Next, Install, Update…) and other accents use it instead
+# of the system accent color (orange on Ubuntu). libadwaita derives the matching text
+# color (--accent-color) from --accent-bg-color, light and dark alike.
+ACCENT_GREEN = "#2E9632"
+ACCENT_CSS = f"""
+:root {{
+  --accent-bg-color: {ACCENT_GREEN};
+  --accent-fg-color: #ffffff;
+}}
+"""
+# libadwaita before 1.6 (GTK before 4.16) has named colors instead of CSS variables.
+ACCENT_CSS_OLD = f"""
+@define-color accent_bg_color {ACCENT_GREEN};
+@define-color accent_fg_color #ffffff;
+@define-color accent_color {ACCENT_GREEN};
+"""
+
+
+def accent_css() -> str:
+    new = (Adw.get_major_version(), Adw.get_minor_version()) >= (1, 6)
+    return ACCENT_CSS if new else ACCENT_CSS_OLD
+
+
+def apply_accent_color(display=None) -> Gtk.CssProvider | None:
+    """Make every Porch window use the Doors green accent."""
+    display = display or Gdk.Display.get_default()
+    if display is None:
+        return None
+    provider = Gtk.CssProvider()
+    if hasattr(provider, "load_from_string"):  # GTK 4.12+
+        provider.load_from_string(accent_css())
+    else:
+        provider.load_from_data(accent_css(), -1)
+    Gtk.StyleContext.add_provider_for_display(
+        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+    return provider
 
 
 class PorchApplication(Adw.Application):
@@ -19,6 +57,7 @@ class PorchApplication(Adw.Application):
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
         Gtk.Window.set_default_icon_name(APP_ID)
+        apply_accent_color()
         add_app_actions(self)
 
     def do_activate(self) -> None:

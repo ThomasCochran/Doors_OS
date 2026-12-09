@@ -7,7 +7,7 @@
 **A friendly Linux desktop for people coming from Windows.** One solid Ubuntu LTS base, a
 thin layer of Doors settings and apps on top, and no terminal needed in everyday use.
 
-> **Doors is brand new (version 0.1.0).** Right now you build it yourself: you install
+> **Doors is brand new (version 0.1.1).** Right now you build it yourself: you install
 > Ubuntu Server, and a setup script called Carpentor turns it into Doors. Soon Doors will
 > be a real operating system with its own installer: download it, put it on a USB stick,
 > install, done. Until then, expect rough edges and big changes.
@@ -39,6 +39,35 @@ You need a computer or a virtual machine (VirtualBox works well) and an internet
 **Something went wrong?** The full log is in `/var/log/carpentor.log`. It's safe to run
 Carpentor again: it simply redoes every step.
 
+## Updating Doors
+
+To bring a Doors computer up to the newest version, open Terminal and run:
+
+```bash
+cd ~/Doors_OS     # the folder you downloaded Doors into
+git pull          # only needed the first time: Doors 0.1.0 didn't have Update.sh yet
+./Update.sh
+```
+
+Run it as your normal user (not with `sudo`); it asks for your password once. Update:
+
+1. downloads the newest Doors,
+2. checks which Doors this computer has (`cat /etc/doors-release` shows it too),
+3. keeps your light/dark choice and redoes the Doors setup with the new files (through
+   Carpentor),
+4. updates your apps and system packages and clears out leftovers,
+5. offers to reboot if the update needs it.
+
+If Doors is already the newest version, it skips straight to updating apps and packages,
+so it's also the one-step way to keep everything on the computer up to date. It works from
+any older Doors.
+
+**Options:** `--force` redoes the whole Doors setup even when it's up to date, `--dark` /
+`--light` change the default mode, `--no-pull` uses the files in the folder as they are,
+and `--no-reboot` skips the reboot question. `./Update.sh --help` explains them all.
+**Something went wrong?** The log is in `/var/log/doors-update.log` (and Carpentor's part
+in `/var/log/carpentor.log`). It's safe to run Update again.
+
 ## Using Doors
 
 If you've used Windows, you already know your way around.
@@ -53,6 +82,7 @@ If you've used Windows, you already know your way around.
 | switch between light and dark | Menu → **Dark Mode** or **Light Mode**. One click changes everything. |
 | change the wallpaper | Right-click the desktop → **Change Desktop Background**. The Doors wallpapers are listed there. |
 | get back something you deleted | It's in the **Recycle Bin** on the desktop. |
+| update Doors and your apps | Run `./Update.sh` in the Doors folder. See [Updating Doors](#updating-doors). |
 | change other settings | Menu → **System Settings**. |
 
 Arrange the desktop icons however you like: they stay where you put them.
@@ -77,14 +107,24 @@ Installing apps is where most people give up on Linux. Porch is Doors' answer: t
   new app source, never quietly downgrades an app, and explains problems (no internet,
   full disk, damaged file) in words a person can act on.
 - **For everyone:** works with the keyboard and screen readers, and follows light/dark mode.
+  Its buttons use the Doors green.
 
 More in [Porch's README](Porch/README.md).
+
+## Known problems
+
+- **Steam from Porch's Find Apps tab** installs, but may show a permission error when you
+  start it. This is being looked into. Steam's own `.deb` download from the Steam website
+  now opens in Porch (it used to fail with `unknown url type: ''`).
+
+Found something else? Please [open an issue](https://github.com/ThomasCochran/Doors_OS/issues).
 
 ## What's in this repo
 
 | Path | What it is |
 |---|---|
 | `Carpentor.sh` | The setup script that turns Ubuntu Server into Doors |
+| `Update.sh` | Brings an existing Doors computer up to the newest version |
 | `Porch/` | Porch, the app installer (its own [README](Porch/README.md)) |
 | `assets/` | Doors and Porch logos, wallpapers (`DoorPaper/`), logo drafts (`ideas/`) |
 | `VERSION` | The Doors version |

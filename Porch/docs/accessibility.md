@@ -8,8 +8,10 @@
 - Wizard: **Enter** = Next (only when allowed), **Escape** = Cancel, **Alt+B** = Back.
 - **Ctrl+O** open file, **Ctrl+F** search installed apps, **Ctrl+,** preferences,
   **Ctrl+W** close window, **Ctrl+Q** quit, **Ctrl+?** shortcuts window.
-- Only standard libadwaita styles: no hard-coded colours or font sizes, so dark mode, large
-  text and high contrast come from the desktop settings.
+- Only standard libadwaita styles: no hard-coded font sizes, and the only hard-coded colour
+  is the accent (Doors green `#2E9632`, in `gui/application.py`), so dark mode, large text
+  and high contrast still come from the desktop settings. White on that green is about
+  3.8:1: fine for the bold button labels it's used for (WCAG large/bold text, 3:1).
 - Layout scrolls and wraps down to 360 px wide.
 
 ## Manual checklist (🙋 needs a person with the tools)

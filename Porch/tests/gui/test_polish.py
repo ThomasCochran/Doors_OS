@@ -171,3 +171,20 @@ def test_about_dialog():
     about = about_dialog()
     assert about.get_application_name() == "Porch"
     assert about.get_license_type() == Gtk.License.GPL_3_0
+
+
+def test_accent_color_is_doors_green():
+    """Porch's buttons use the Doors green (#2E9632), not the system's orange."""
+    from porch.gui.application import ACCENT_GREEN, accent_css, apply_accent_color
+
+    assert ACCENT_GREEN.lower() == "#2e9632"
+    assert ACCENT_GREEN in accent_css()
+    errors = []
+    provider = apply_accent_color()
+    assert provider is not None
+    provider.connect("parsing-error", lambda *args: errors.append(args))
+    if hasattr(provider, "load_from_string"):
+        provider.load_from_string(accent_css())
+    else:
+        provider.load_from_data(accent_css(), -1)
+    assert errors == []

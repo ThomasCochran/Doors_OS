@@ -228,3 +228,18 @@ def test_eol_warnings():
     assert len(warnings) == 2
     assert "no longer looked after" in warnings[0]
     assert "security updates" in warnings[1]
+
+
+def test_is_online_never_raises_for_an_empty_url(monkeypatch):
+    from porch.core import preflight
+
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        asked.append(request.full_url)
+        raise preflight.urllib.error.URLError("offline")
+
+    monkeypatch.setattr(preflight.urllib.request, "urlopen", fake_urlopen)
+    assert preflight.is_online("") is False
+    assert asked == [preflight.FLATHUB_REPO_URL]
+    assert preflight.is_online("not a url") is True  # nothing to check, don't block

@@ -337,6 +337,12 @@ with open(path, "w") as f:
 PY
 
 # ── done ─────────────────────────────────────────────────────────────────
+# Remember which Doors this computer now has, so Update.sh can tell what's new.
+{
+  echo "DOORS_VERSION=$(tr -d '[:space:]' < "$REPO/VERSION")"
+  echo "DOORS_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "DOORS_INSTALLED=$(date -Is)"
+} | write_file 644 /etc/doors-release
 trap - ERR
 step "Doors OS is set up"
 info "Log: $LOG"

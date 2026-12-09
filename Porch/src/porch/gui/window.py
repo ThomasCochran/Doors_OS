@@ -193,7 +193,10 @@ class InstallWindow(Adw.ApplicationWindow):
 
         def work() -> AppReport:
             source = load_source(path)  # broken files fail here, before any network
-            if not source.is_bundle:
+            # Only app links (.flatpakref) need the internet just to look the app up.
+            # .deb, AppImage and Windows files have no URL: checking "" made urllib
+            # raise ValueError("unknown url type: ''") and Porch refused the file.
+            if source.url and not source.is_bundle:
                 require_online(source.url, online=self.online_check)
             return self.inspector(path)
 

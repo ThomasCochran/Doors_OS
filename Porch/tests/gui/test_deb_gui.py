@@ -96,3 +96,22 @@ def test_warnings_are_shown_when_finished(tmp_path, monkeypatch):
     assert win.finished.warnings_label.get_visible()
     assert "optional part" in win.finished.warnings_label.get_label()
     win.close()
+
+
+def test_opening_a_deb_file_needs_no_online_check(tmp_path, monkeypatch):
+    """Double-clicking a .deb (e.g. Valve's steam.deb) must not ask "is ''
+    reachable?": urllib used to raise ValueError("unknown url type: ''")."""
+    deb_report = report(tmp_path, monkeypatch)
+    checked = []
+    win = InstallWindow(
+        None,
+        path=deb_report.ref.path,
+        inspector=lambda p: deb_report,
+        deb_installer=FakeDebs(),
+        alternative_finder=lambda pkg: None,
+        online_check=lambda url: checked.append(url) or True,
+    )
+    win.present()
+    assert wait_for(lambda: win.root_stack.get_visible_child_name() == "wizard")
+    assert checked == []
+    win.close()
