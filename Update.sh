@@ -69,8 +69,19 @@ elif ! git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   warn "$REPO isn't a git copy of Doors, so Update can't download anything. Using it as it is."
 else
   before=$(sha256sum "$SELF" | cut -d' ' -f1)
-  git -C "$REPO" pull --ff-only \
+  head_before=$(git -C "$REPO" rev-parse HEAD)
+  # -q: git's own "Already up to date." reads like Update's verdict on Doors; it isn't.
+  git -C "$REPO" pull --ff-only -q \
     || die "Couldn't download the newest Doors (no internet, or files in $REPO were changed). Fix that, or run ./Update.sh --no-pull."
+  head_after=$(git -C "$REPO" rev-parse HEAD)
+  if [[ $head_after == "$head_before" ]]; then
+    info "No new Doors changes to download (this folder already has ${head_after:0:7})"
+  else
+    info "Downloaded new Doors changes (${head_before:0:7} → ${head_after:0:7})"
+  fi
+  if ! git -C "$REPO" diff --quiet HEAD 2>/dev/null; then
+    warn "Files in $REPO were changed by hand; Update installs them as they are now"
+  fi
   if [[ $(sha256sum "$SELF" | cut -d' ' -f1) != "$before" ]]; then
     info "Update itself changed: restarting with the new version"
     exec "$SELF" --no-pull "$@"
