@@ -70,17 +70,33 @@ elif ! git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 else
   before=$(sha256sum "$SELF" | cut -d' ' -f1)
   head_before=$(git -C "$REPO" rev-parse HEAD)
+  # Files changed by hand make git refuse to download changes to those same files.
+  # Offer to set them aside (git stash: nothing is lost) rather than failing later.
+  changed=$(git -C "$REPO" status --porcelain --untracked-files=no)
+  if [[ -n $changed ]]; then
+    warn "These Doors files were changed by hand:"
+    sed 's/^.. /       /' <<<"$changed"
+    read -r -p "   Set these changes aside (git stash) and download the newest Doors? [Y/n] " answer \
+      </dev/tty || answer=n
+    if [[ ${answer:-y} =~ ^[Yy]$ ]]; then
+      git -C "$REPO" stash push -q -m "Set aside by Update.sh $(date -Is)"
+      info "Set aside. To get them back later: git -C $REPO stash pop"
+    else
+      die "Not updating. Undo the changes (git -C $REPO checkout -- <file>), or keep them and run ./Update.sh --no-pull."
+    fi
+  fi
   # -q: git's own "Already up to date." reads like Update's verdict on Doors; it isn't.
-  git -C "$REPO" pull --ff-only -q \
-    || die "Couldn't download the newest Doors (no internet, or files in $REPO were changed). Fix that, or run ./Update.sh --no-pull."
+  if ! git -C "$REPO" pull --ff-only -q; then
+    if git -C "$REPO" ls-remote -q >/dev/null 2>&1; then
+      die "Couldn't apply the newest Doors (git's reason is above). Fix that, or run ./Update.sh --no-pull."
+    fi
+    die "Couldn't reach the Doors download (no internet?). Connect and try again, or run ./Update.sh --no-pull."
+  fi
   head_after=$(git -C "$REPO" rev-parse HEAD)
   if [[ $head_after == "$head_before" ]]; then
     info "No new Doors changes to download (this folder already has ${head_after:0:7})"
   else
     info "Downloaded new Doors changes (${head_before:0:7} → ${head_after:0:7})"
-  fi
-  if ! git -C "$REPO" diff --quiet HEAD 2>/dev/null; then
-    warn "Files in $REPO were changed by hand; Update installs them as they are now"
   fi
   if [[ $(sha256sum "$SELF" | cut -d' ' -f1) != "$before" ]]; then
     info "Update itself changed: restarting with the new version"
