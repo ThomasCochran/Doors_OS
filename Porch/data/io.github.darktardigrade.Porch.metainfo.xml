@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 DarkTardigrade -->
+<component type="desktop-application">
+  <id>io.github.darktardigrade.Porch</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Porch</name>
+  <summary>Install apps step by step, and see what they can access first</summary>
+  <developer id="io.github.darktardigrade">
+    <name>DarkTardigrade</name>
+  </developer>
+  <description>
+    <p>
+      Porch is a friendly, step-by-step installer for Linux apps. When you download an app
+      file and double-click it, Porch walks you through what you're getting, what it can
+      access, and how much space it needs, then installs it, just like the
+      “Next, Next, Finish” installers you may know from Windows.
+    </p>
+    <p>Porch understands:</p>
+    <ul>
+      <li>Flatpak app links (.flatpakref) and bundles (.flatpak)</li>
+      <li>AppImages, with a menu entry and clean uninstall</li>
+      <li>Debian packages (.deb) on Debian and Ubuntu based systems, behind a clear warning</li>
+      <li>Windows installers (.exe, .msi): Porch suggests the Linux version or an alternative</li>
+    </ul>
+    <p>
+      Every permission is explained in plain language before anything is installed, and an
+      “Add or Remove Programs” view lists everything Porch can uninstall.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.darktardigrade.Porch.desktop</launchable>
+  <icon type="stock">io.github.darktardigrade.Porch</icon>
+  <url type="homepage">https://github.com/DarkTardigrade/porch</url>
+  <url type="bugtracker">https://github.com/DarkTardigrade/porch/issues</url>
+  <url type="vcs-browser">https://github.com/DarkTardigrade/porch</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Before installing, see what the app can access</caption>
+      <image>https://raw.githubusercontent.com/DarkTardigrade/porch/main/docs/screenshots/permissions.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Installing with live progress</caption>
+      <image>https://raw.githubusercontent.com/DarkTardigrade/porch/main/docs/screenshots/installing.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Add or remove programs</caption>
+      <image>https://raw.githubusercontent.com/DarkTardigrade/porch/main/docs/screenshots/installed.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>System</category>
+    <category>PackageManager</category>
+  </categories>
+  <keywords>
+    <keyword>install</keyword>
+    <keyword>installer</keyword>
+    <keyword>flatpak</keyword>
+    <keyword>appimage</keyword>
+    <keyword>permissions</keyword>
+  </keywords>
+  <provides>
+    <binary>porch</binary>
+    <mediatype>application/vnd.flatpak.ref</mediatype>
+    <mediatype>application/vnd.flatpak</mediatype>
+    <mediatype>application/vnd.appimage</mediatype>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1c71d8</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-12-08" type="development">
+      <description>
+        <p>First public release. Porch installs Flatpak apps and bundles with a plain-English
+        permissions page, finds apps on Flathub, installs AppImages with a menu entry,
+        explains .deb packages and Windows programs, and lists installed apps for easy
+        removal.</p>
+      </description>
+    </release>
+  </releases>
+</component>

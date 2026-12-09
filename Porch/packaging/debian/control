@@ -1,0 +1,35 @@
+Source: porch
+Section: admin
+Priority: optional
+Maintainer: DarkTardigrade <darktardigrade@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               meson (>= 0.62),
+               python3 (>= 3.11),
+               desktop-file-utils,
+               appstream,
+Standards-Version: 4.7.0
+Homepage: https://github.com/DarkTardigrade/porch
+Vcs-Git: https://github.com/DarkTardigrade/porch.git
+Vcs-Browser: https://github.com/DarkTardigrade/porch
+Rules-Requires-Root: no
+
+Package: porch
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3-gi,
+         gir1.2-gtk-4.0,
+         gir1.2-adw-1,
+         gir1.2-flatpak-1.0,
+         flatpak,
+         xdg-utils,
+Recommends: packagekit,
+            desktop-file-utils,
+Suggests: libfuse2t64 | libfuse2,
+Description: friendly step-by-step installer for Linux apps
+ Porch opens downloaded app files (.flatpakref, .flatpak, AppImage, .deb) and
+ walks you through what you're getting, what it can access and how much space
+ it needs, then installs it, like the "Next, Next, Finish" installers people
+ know from Windows. It also lists installed apps for easy removal and suggests
+ Linux alternatives for Windows installers.

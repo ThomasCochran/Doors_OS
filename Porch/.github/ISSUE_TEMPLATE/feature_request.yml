@@ -1,0 +1,20 @@
+name: Idea or feature request
+description: Suggest something Porch could do
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not the solution. "I downloaded X and wanted to …"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Porch help?
+  - type: textarea
+    id: windows
+    attributes:
+      label: Windows app missing from the alternatives list?
+      description: Tell us the Windows program and the Linux app you'd suggest (see docs/windows-alternatives.md).

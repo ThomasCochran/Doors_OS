@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson desktop-file-utils appstream python3-gi \
+            gir1.2-flatpak-1.0 python3-pytest
+      - name: Build and test
+        run: |
+          meson setup build --prefix=/usr
+          meson compile -C build
+          meson test -C build --print-errorlogs
+          meson install -C build --destdir "$PWD/destdir"
+      - name: Source tarball and .deb
+        run: |
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="porch-${GITHUB_REF_NAME#v}/" -o "dist/porch-${GITHUB_REF_NAME#v}.tar.gz" HEAD
+          python3 scripts/build-deb.py destdir dist
+      - name: Release notes from CHANGELOG.md
+        run: python3 scripts/release-notes.py "${GITHUB_REF_NAME#v}" > notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          files: dist/*

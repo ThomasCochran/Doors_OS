@@ -1,0 +1,37 @@
+[Application]
+name=com.spotify.Client
+runtime=org.freedesktop.Platform/x86_64/25.08
+sdk=org.freedesktop.Sdk/x86_64/25.08
+tags=proprietary;
+command=spotify
+
+[Context]
+shared=ipc;network;
+sockets=fallback-x11;pulseaudio;wayland;
+devices=dri;
+filesystems=xdg-run/pipewire-0:ro;xdg-pictures:ro;xdg-music:ro;
+
+[Session Bus Policy]
+org.kde.StatusNotifierWatcher=talk
+org.freedesktop.ScreenSaver=talk
+org.gnome.SettingsDaemon.MediaKeys=talk
+org.mpris.MediaPlayer2.spotify=own
+
+[Environment]
+TMPDIR=/tmp
+LD_LIBRARY_PATH=/app/lib
+XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+
+[Extra Data]
+name=spotify.snap
+checksum=49646e71a4fa7fa3e61dbd1fbf31be77a0ac757ab0894dd022e2a77d77f60181
+size=150822912
+uri=https://api.snapcraft.io/api/v1/snaps/download/pOBIoZ2LrCB3rDohMxoYGnbN14EHOgD7_99.snap
+
+[Extension com.spotify.Client.Debug]
+directory=lib/debug
+autodelete=true
+no-autodownload=true
+
+[Build]
+built-extensions=com.spotify.Client.Debug;com.spotify.Client.Sources;

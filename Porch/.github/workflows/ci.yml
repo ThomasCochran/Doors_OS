@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages (PyGObject + Flatpak typelib)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-flatpak-1.0 python3-pytest
+          pipx install ruff
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Tests
+        run: python3 -m pytest -q -m "not network"

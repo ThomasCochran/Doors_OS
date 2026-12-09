@@ -1,0 +1,44 @@
+[Application]
+name=org.libreoffice.LibreOffice
+runtime=org.freedesktop.Platform/x86_64/25.08
+sdk=org.freedesktop.Sdk/x86_64/25.08
+command=libreoffice
+
+[Context]
+shared=ipc;network;
+sockets=cups;fallback-x11;pulseaudio;wayland;
+devices=dri;
+filesystems=xdg-config/gtk-3.0:ro;xdg-run/gvfsd;xdg-config/fontconfig:ro;host;
+
+[Session Bus Policy]
+org.gtk.vfs.*=talk
+org.libreoffice.LibreOfficeIpc0=own
+
+[Environment]
+GIO_EXTRA_MODULES=/app/lib/gio/modules
+JAVA_HOME=/app/jre
+LIBO_FLATPAK=1
+
+[Extension org.libreoffice.LibreOffice.BundledExtension]
+directory=libreoffice/share/extensions
+autodelete=true
+no-autodownload=true
+subdirectories=true
+
+[Extension org.libreoffice.LibreOffice.Help]
+directory=libreoffice/help
+autodelete=true
+no-autodownload=true
+
+[Extension org.libreoffice.LibreOffice.Locale]
+directory=share/runtime/locale
+autodelete=true
+locale-subset=true
+
+[Extension org.libreoffice.LibreOffice.Debug]
+directory=lib/debug
+autodelete=true
+no-autodownload=true
+
+[Build]
+built-extensions=org.libreoffice.LibreOffice.Locale;org.libreoffice.LibreOffice.Debug;org.libreoffice.LibreOffice.Help;org.libreoffice.LibreOffice.Sources;

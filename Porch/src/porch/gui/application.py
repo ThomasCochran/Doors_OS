@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The Adw.Application: one window per opened file."""
+
+from __future__ import annotations
+
+import sys
+
+from gi.repository import Adw, Gio, Gtk
+
+from porch import APP_ID
+
+
+class PorchApplication(Adw.Application):
+    __gtype_name__ = "PorchApplication"
+
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_OPEN)
+
+    def do_startup(self) -> None:
+        Adw.Application.do_startup(self)
+        Gtk.Window.set_default_icon_name(APP_ID)
+        add_app_actions(self)
+
+    def do_activate(self) -> None:
+        from porch.gui.installed_view import InstalledAppsWindow
+
+        window = self.get_active_window() or InstalledAppsWindow(self)
+        window.present()
+
+    def do_open(self, files, _n_files, _hint) -> None:
+        from porch.core.errors import PorchError
+        from porch.gui.window import InstallWindow
+
+        for file in files:
+            path = file.get_path()
+            uri = file.get_uri()
+            if (
+                path is None
+                and uri.startswith(("http://", "https://"))
+                and uri.endswith(".flatpakref")
+            ):
+                InstallWindow(self, url=uri).present()
+                continue
+            window = InstallWindow(self, path)
+            if path is None:  # e.g. an http:// link dragged in
+                window.show_error(
+                    PorchError(
+                        "Porch can only open files that are on this computer.",
+                        f"Not a local file: {file.get_uri()}",
+                    ),
+                    can_retry=False,
+                )
+            window.present()
+
+
+ACCELS = {
+    "app.preferences": ["<Control>comma"],
+    "app.quit": ["<Control>q"],
+    "app.shortcuts": ["<Control>question"],
+    "win.close": ["<Control>w"],
+    "win.open": ["<Control>o"],
+    "win.search": ["<Control>f"],
+}
+
+
+def add_app_actions(app: Gtk.Application) -> None:
+    from porch.gui.preferences import PreferencesDialog, about_dialog, present
+
+    def action(name, callback):
+        act = Gio.SimpleAction.new(name, None)
+        act.connect("activate", lambda *_args: callback())
+        app.add_action(act)
+
+    action("preferences", lambda: present(PreferencesDialog(), app.get_active_window()))
+    action("about", lambda: present(about_dialog(), app.get_active_window()))
+    action("shortcuts", lambda: present(shortcuts_window(), app.get_active_window()))
+    action("quit", app.quit)
+    for name, accels in ACCELS.items():
+        app.set_accels_for_action(name, accels)
+
+
+SHORTCUTS = [
+    (
+        "General",
+        [
+            ("<Control>o", "Open an app file"),
+            ("<Control>f", "Search apps"),
+            ("<Control>comma", "Preferences"),
+            ("<Control>w", "Close window"),
+            ("<Control>q", "Quit"),
+        ],
+    ),
+    (
+        "Install wizard",
+        [("Return", "Next step"), ("Escape", "Cancel"), ("<Alt>b", "Back")],
+    ),
+]
+
+
+def shortcuts_window() -> Gtk.Window:
+    window = Gtk.ShortcutsWindow(modal=True)
+    section = Gtk.ShortcutsSection(section_name="main", visible=True)
+    for title, items in SHORTCUTS:
+        group = Gtk.ShortcutsGroup(title=title)
+        for accel, text in items:
+            group.append(Gtk.ShortcutsShortcut(accelerator=accel, title=text)) if hasattr(
+                group, "append"
+            ) else group.add_shortcut(Gtk.ShortcutsShortcut(accelerator=accel, title=text))
+        section.append(group) if hasattr(section, "append") else section.add_group(group)
+    window.set_child(section) if not hasattr(window, "add_section") else window.add_section(section)
+    return window
+
+
+def add_window_actions(window: Gtk.ApplicationWindow, open_file=None, search=None) -> None:
+    """win.close / win.open / win.search, matching the accelerators in ACCELS."""
+
+    def action(name, callback):
+        act = Gio.SimpleAction.new(name, None)
+        act.connect("activate", lambda *_args: callback())
+        window.add_action(act)
+
+    action("close", window.close)
+    if open_file is not None:
+        action("open", open_file)
+    if search is not None:
+        action("search", search)
+
+
+def main_menu() -> Gio.Menu:
+    menu = Gio.Menu()
+    menu.append("_Preferences", "app.preferences")
+    menu.append("_Keyboard Shortcuts", "app.shortcuts")
+    menu.append("_About Porch", "app.about")
+    return menu
+
+
+def menu_button() -> Gtk.MenuButton:
+    button = Gtk.MenuButton(
+        icon_name="open-menu-symbolic",
+        menu_model=main_menu(),
+        primary=True,
+        tooltip_text="Main Menu",
+    )
+    button.update_property([Gtk.AccessibleProperty.LABEL], ["Main Menu"])
+    return button
+
+
+def install_crash_guard() -> None:
+    """Log unexpected errors and show them, instead of silently dying."""
+    from porch.core.log import get_logger
+
+    log = get_logger("crash")
+    previous = sys.excepthook
+
+    def hook(exc_type, exc, tb):
+        log.error("unexpected error", exc_info=(exc_type, exc, tb))
+        app = Gio.Application.get_default()
+        window = app.get_active_window() if app else None
+        if window is not None:
+            from porch.gui.dialogs import confirm
+
+            confirm(
+                window,
+                "Something unexpected went wrong",
+                f"Porch hit a problem it didn't expect ({exc_type.__name__}: {exc}). "
+                "It's been written to Porch's log file.",
+                "_OK",
+                lambda _a: None,
+                no_label="_Close",
+            )
+        previous(exc_type, exc, tb)
+
+    sys.excepthook = hook
+
+
+def run(argv: list[str] | None = None) -> int:
+    install_crash_guard()
+    app = PorchApplication()
+    return app.run([sys.argv[0], *(argv or [])])

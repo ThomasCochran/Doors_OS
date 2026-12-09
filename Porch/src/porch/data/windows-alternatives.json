@@ -1,0 +1,736 @@
+{
+  "version": 1,
+  "description": "Windows programs → native Linux versions or alternatives on Flathub. See docs/windows-alternatives.md to contribute.",
+  "apps": [
+    {
+      "id": "firefox",
+      "windows_name": "Firefox",
+      "match": [
+        "firefox"
+      ],
+      "native": {
+        "flathub": "org.mozilla.firefox",
+        "name": "Firefox"
+      }
+    },
+    {
+      "id": "chrome",
+      "windows_name": "Google Chrome",
+      "match": [
+        "chrome",
+        "googlechrome",
+        "chromesetup"
+      ],
+      "native": {
+        "flathub": "com.google.Chrome",
+        "name": "Google Chrome"
+      },
+      "alternatives": [
+        {
+          "flathub": "org.chromium.Chromium",
+          "name": "Chromium",
+          "why": "The open-source browser Chrome is built on"
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "windows_name": "Microsoft Edge",
+      "match": [
+        "microsoftedge",
+        "msedge",
+        "edgesetup"
+      ],
+      "native": {
+        "flathub": "com.microsoft.Edge",
+        "name": "Microsoft Edge"
+      }
+    },
+    {
+      "id": "brave",
+      "windows_name": "Brave",
+      "match": [
+        "brave"
+      ],
+      "native": {
+        "flathub": "com.brave.Browser",
+        "name": "Brave"
+      }
+    },
+    {
+      "id": "opera",
+      "windows_name": "Opera",
+      "match": [
+        "opera"
+      ],
+      "native": {
+        "flathub": "com.opera.Opera",
+        "name": "Opera"
+      }
+    },
+    {
+      "id": "vivaldi",
+      "windows_name": "Vivaldi",
+      "match": [
+        "vivaldi"
+      ],
+      "native": {
+        "flathub": "com.vivaldi.Vivaldi",
+        "name": "Vivaldi"
+      }
+    },
+    {
+      "id": "thunderbird",
+      "windows_name": "Thunderbird",
+      "match": [
+        "thunderbird"
+      ],
+      "native": {
+        "flathub": "org.mozilla.Thunderbird",
+        "name": "Thunderbird"
+      }
+    },
+    {
+      "id": "vlc",
+      "windows_name": "VLC media player",
+      "match": [
+        "vlc"
+      ],
+      "native": {
+        "flathub": "org.videolan.VLC",
+        "name": "VLC"
+      }
+    },
+    {
+      "id": "spotify",
+      "windows_name": "Spotify",
+      "match": [
+        "spotify"
+      ],
+      "native": {
+        "flathub": "com.spotify.Client",
+        "name": "Spotify"
+      }
+    },
+    {
+      "id": "itunes",
+      "windows_name": "iTunes",
+      "match": [
+        "itunes"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.gnome.Rhythmbox3",
+          "name": "Rhythmbox",
+          "why": "Plays and organises your music library"
+        },
+        {
+          "flathub": "org.strawberrymusicplayer.strawberry",
+          "name": "Strawberry",
+          "why": "A music player for large collections"
+        }
+      ]
+    },
+    {
+      "id": "discord",
+      "windows_name": "Discord",
+      "match": [
+        "discord"
+      ],
+      "native": {
+        "flathub": "com.discordapp.Discord",
+        "name": "Discord"
+      }
+    },
+    {
+      "id": "telegram",
+      "windows_name": "Telegram",
+      "match": [
+        "telegram",
+        "tsetup"
+      ],
+      "native": {
+        "flathub": "org.telegram.desktop",
+        "name": "Telegram"
+      }
+    },
+    {
+      "id": "signal",
+      "windows_name": "Signal",
+      "match": [
+        "signal"
+      ],
+      "native": {
+        "flathub": "org.signal.Signal",
+        "name": "Signal"
+      }
+    },
+    {
+      "id": "whatsapp",
+      "windows_name": "WhatsApp",
+      "match": [
+        "whatsapp"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.rtosta.zapzap",
+          "name": "ZapZap",
+          "why": "An unofficial WhatsApp desktop app"
+        }
+      ]
+    },
+    {
+      "id": "slack",
+      "windows_name": "Slack",
+      "match": [
+        "slack"
+      ],
+      "native": {
+        "flathub": "com.slack.Slack",
+        "name": "Slack"
+      }
+    },
+    {
+      "id": "zoom",
+      "windows_name": "Zoom",
+      "match": [
+        "zoom",
+        "zoominstaller"
+      ],
+      "native": {
+        "flathub": "us.zoom.Zoom",
+        "name": "Zoom"
+      }
+    },
+    {
+      "id": "teams",
+      "windows_name": "Microsoft Teams",
+      "match": [
+        "teams",
+        "msteams"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.github.IsmaelMartinez.teams_for_linux",
+          "name": "Teams for Linux",
+          "why": "An unofficial Microsoft Teams app"
+        }
+      ]
+    },
+    {
+      "id": "steam",
+      "windows_name": "Steam",
+      "match": [
+        "steam",
+        "steamsetup"
+      ],
+      "native": {
+        "flathub": "com.valvesoftware.Steam",
+        "name": "Steam"
+      },
+      "alternatives": [
+        {
+          "flathub": "net.davidotek.pupgui2",
+          "name": "ProtonUp-Qt",
+          "why": "Helps run more Windows games on Steam"
+        }
+      ]
+    },
+    {
+      "id": "epic",
+      "windows_name": "Epic Games Launcher",
+      "match": [
+        "epicgames",
+        "epicinstaller",
+        "epicgameslauncher"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.heroicgameslauncher.hgl",
+          "name": "Heroic Games Launcher",
+          "why": "Plays your Epic and GOG games on Linux"
+        }
+      ]
+    },
+    {
+      "id": "gog",
+      "windows_name": "GOG Galaxy",
+      "match": [
+        "goggalaxy",
+        "galaxy"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.heroicgameslauncher.hgl",
+          "name": "Heroic Games Launcher",
+          "why": "Plays your Epic and GOG games on Linux"
+        }
+      ]
+    },
+    {
+      "id": "battlenet",
+      "windows_name": "Battle.net",
+      "match": [
+        "battlenet",
+        "battle.net"
+      ],
+      "alternatives": [
+        {
+          "flathub": "net.lutris.Lutris",
+          "name": "Lutris",
+          "why": "Installs and runs many Windows games"
+        }
+      ]
+    },
+    {
+      "id": "minecraft",
+      "windows_name": "Minecraft Launcher",
+      "match": [
+        "minecraft"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.prismlauncher.PrismLauncher",
+          "name": "Prism Launcher",
+          "why": "Plays Minecraft: Java Edition"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "windows_name": "Microsoft Office",
+      "match": [
+        "office",
+        "microsoftoffice",
+        "officesetup",
+        "word",
+        "excel",
+        "powerpoint",
+        "o365",
+        "microsoft365"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.libreoffice.LibreOffice",
+          "name": "LibreOffice",
+          "why": "A full office suite that opens Word, Excel and PowerPoint files"
+        },
+        {
+          "flathub": "org.onlyoffice.desktopeditors",
+          "name": "ONLYOFFICE",
+          "why": "An office suite that looks a lot like Microsoft Office"
+        }
+      ]
+    },
+    {
+      "id": "photoshop",
+      "windows_name": "Adobe Photoshop",
+      "match": [
+        "photoshop"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.gimp.GIMP",
+          "name": "GIMP",
+          "why": "A powerful photo editor"
+        },
+        {
+          "flathub": "org.kde.krita",
+          "name": "Krita",
+          "why": "Digital painting"
+        }
+      ]
+    },
+    {
+      "id": "lightroom",
+      "windows_name": "Adobe Lightroom",
+      "match": [
+        "lightroom"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.darktable.Darktable",
+          "name": "darktable",
+          "why": "Photo developing and organising"
+        },
+        {
+          "flathub": "org.kde.digikam",
+          "name": "digiKam",
+          "why": "Photo management"
+        }
+      ]
+    },
+    {
+      "id": "illustrator",
+      "windows_name": "Adobe Illustrator",
+      "match": [
+        "illustrator"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.inkscape.Inkscape",
+          "name": "Inkscape",
+          "why": "Vector drawing"
+        }
+      ]
+    },
+    {
+      "id": "premiere",
+      "windows_name": "Adobe Premiere / DaVinci Resolve",
+      "match": [
+        "premiere",
+        "davinciresolve",
+        "resolve",
+        "vegas"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.kde.kdenlive",
+          "name": "Kdenlive",
+          "why": "Video editing"
+        },
+        {
+          "flathub": "org.shotcut.Shotcut",
+          "name": "Shotcut",
+          "why": "Simple video editing"
+        }
+      ]
+    },
+    {
+      "id": "acrobat",
+      "windows_name": "Adobe Acrobat Reader",
+      "match": [
+        "acrobat",
+        "acroread",
+        "readerdc",
+        "adobereader"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.gnome.Papers",
+          "name": "Papers",
+          "why": "Reads PDF documents"
+        },
+        {
+          "flathub": "org.kde.okular",
+          "name": "Okular",
+          "why": "Reads and annotates PDFs"
+        }
+      ]
+    },
+    {
+      "id": "paintnet",
+      "windows_name": "Paint.NET",
+      "match": [
+        "paint.net",
+        "paintnet"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.github.PintaProject.Pinta",
+          "name": "Pinta",
+          "why": "A simple image editor inspired by Paint.NET"
+        }
+      ]
+    },
+    {
+      "id": "notepadpp",
+      "windows_name": "Notepad++",
+      "match": [
+        "notepad++",
+        "npp",
+        "notepadplusplus"
+      ],
+      "alternatives": [
+        {
+          "flathub": "com.github.dail8859.NotepadNext",
+          "name": "Notepad Next",
+          "why": "A Notepad++ look-alike"
+        },
+        {
+          "flathub": "org.kde.kate",
+          "name": "Kate",
+          "why": "A capable text editor"
+        }
+      ]
+    },
+    {
+      "id": "7zip",
+      "windows_name": "7-Zip",
+      "match": [
+        "7z",
+        "7zip"
+      ],
+      "alternatives": [
+        {
+          "flathub": "io.github.peazip.PeaZip",
+          "name": "PeaZip",
+          "why": "Opens 7z, RAR, ZIP and many more"
+        },
+        {
+          "flathub": "org.gnome.FileRoller",
+          "name": "File Roller",
+          "why": "Simple archive manager"
+        }
+      ]
+    },
+    {
+      "id": "winrar",
+      "windows_name": "WinRAR",
+      "match": [
+        "winrar",
+        "wrar"
+      ],
+      "alternatives": [
+        {
+          "flathub": "io.github.peazip.PeaZip",
+          "name": "PeaZip",
+          "why": "Opens RAR, 7z, ZIP and many more"
+        }
+      ]
+    },
+    {
+      "id": "obs",
+      "windows_name": "OBS Studio",
+      "match": [
+        "obs",
+        "obsstudio"
+      ],
+      "native": {
+        "flathub": "com.obsproject.Studio",
+        "name": "OBS Studio"
+      }
+    },
+    {
+      "id": "blender",
+      "windows_name": "Blender",
+      "match": [
+        "blender"
+      ],
+      "native": {
+        "flathub": "org.blender.Blender",
+        "name": "Blender"
+      }
+    },
+    {
+      "id": "audacity",
+      "windows_name": "Audacity",
+      "match": [
+        "audacity"
+      ],
+      "native": {
+        "flathub": "org.audacityteam.Audacity",
+        "name": "Audacity"
+      }
+    },
+    {
+      "id": "gimp",
+      "windows_name": "GIMP",
+      "match": [
+        "gimp"
+      ],
+      "native": {
+        "flathub": "org.gimp.GIMP",
+        "name": "GIMP"
+      }
+    },
+    {
+      "id": "inkscape",
+      "windows_name": "Inkscape",
+      "match": [
+        "inkscape"
+      ],
+      "native": {
+        "flathub": "org.inkscape.Inkscape",
+        "name": "Inkscape"
+      }
+    },
+    {
+      "id": "krita",
+      "windows_name": "Krita",
+      "match": [
+        "krita"
+      ],
+      "native": {
+        "flathub": "org.kde.krita",
+        "name": "Krita"
+      }
+    },
+    {
+      "id": "vscode",
+      "windows_name": "Visual Studio Code",
+      "match": [
+        "vscode",
+        "vscodeusersetup",
+        "vscodesetup",
+        "visualstudiocode"
+      ],
+      "native": {
+        "flathub": "com.visualstudio.code",
+        "name": "Visual Studio Code"
+      }
+    },
+    {
+      "id": "githubdesktop",
+      "windows_name": "GitHub Desktop",
+      "match": [
+        "githubdesktop"
+      ],
+      "native": {
+        "flathub": "io.github.shiftey.Desktop",
+        "name": "GitHub Desktop (community build)"
+      }
+    },
+    {
+      "id": "keepass",
+      "windows_name": "KeePass",
+      "match": [
+        "keepass"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.keepassxc.KeePassXC",
+          "name": "KeePassXC",
+          "why": "Opens your KeePass password files"
+        }
+      ]
+    },
+    {
+      "id": "bitwarden",
+      "windows_name": "Bitwarden",
+      "match": [
+        "bitwarden"
+      ],
+      "native": {
+        "flathub": "com.bitwarden.desktop",
+        "name": "Bitwarden"
+      }
+    },
+    {
+      "id": "qbittorrent",
+      "windows_name": "qBittorrent",
+      "match": [
+        "qbittorrent"
+      ],
+      "native": {
+        "flathub": "org.qbittorrent.qBittorrent",
+        "name": "qBittorrent"
+      }
+    },
+    {
+      "id": "utorrent",
+      "windows_name": "uTorrent / BitTorrent",
+      "match": [
+        "utorrent",
+        "bittorrent"
+      ],
+      "alternatives": [
+        {
+          "flathub": "org.qbittorrent.qBittorrent",
+          "name": "qBittorrent",
+          "why": "An ad-free torrent client"
+        }
+      ]
+    },
+    {
+      "id": "handbrake",
+      "windows_name": "HandBrake",
+      "match": [
+        "handbrake"
+      ],
+      "native": {
+        "flathub": "fr.handbrake.ghb",
+        "name": "HandBrake"
+      }
+    },
+    {
+      "id": "dropbox",
+      "windows_name": "Dropbox",
+      "match": [
+        "dropbox"
+      ],
+      "native": {
+        "flathub": "com.dropbox.Client",
+        "name": "Dropbox"
+      }
+    },
+    {
+      "id": "anki",
+      "windows_name": "Anki",
+      "match": [
+        "anki"
+      ],
+      "native": {
+        "flathub": "net.ankiweb.Anki",
+        "name": "Anki"
+      }
+    },
+    {
+      "id": "calibre",
+      "windows_name": "calibre",
+      "match": [
+        "calibre"
+      ],
+      "native": {
+        "flathub": "com.calibre_ebook.calibre",
+        "name": "calibre"
+      }
+    },
+    {
+      "id": "obsidian",
+      "windows_name": "Obsidian",
+      "match": [
+        "obsidian"
+      ],
+      "native": {
+        "flathub": "md.obsidian.Obsidian",
+        "name": "Obsidian"
+      }
+    },
+    {
+      "id": "postman",
+      "windows_name": "Postman",
+      "match": [
+        "postman"
+      ],
+      "native": {
+        "flathub": "com.getpostman.Postman",
+        "name": "Postman"
+      }
+    },
+    {
+      "id": "arduino",
+      "windows_name": "Arduino IDE",
+      "match": [
+        "arduino"
+      ],
+      "native": {
+        "flathub": "cc.arduino.IDE2",
+        "name": "Arduino IDE"
+      }
+    },
+    {
+      "id": "freecad",
+      "windows_name": "FreeCAD",
+      "match": [
+        "freecad"
+      ],
+      "native": {
+        "flathub": "org.freecad.FreeCAD",
+        "name": "FreeCAD"
+      }
+    },
+    {
+      "id": "cura",
+      "windows_name": "UltiMaker Cura",
+      "match": [
+        "cura",
+        "ultimakercura"
+      ],
+      "native": {
+        "flathub": "com.ultimaker.cura",
+        "name": "UltiMaker Cura"
+      }
+    }
+  ]
+}

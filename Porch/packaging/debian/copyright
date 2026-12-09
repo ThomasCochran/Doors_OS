@@ -1,0 +1,19 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: porch
+Source: https://github.com/DarkTardigrade/porch
+
+Files: *
+Copyright: 2026 DarkTardigrade and Porch contributors
+License: GPL-3+
+
+Files: data/io.github.darktardigrade.Porch.metainfo.xml
+Copyright: 2026 DarkTardigrade
+License: CC0-1.0
+
+License: GPL-3+
+ On Debian systems, the full text of the GNU General Public License version 3
+ can be found in /usr/share/common-licenses/GPL-3.
+
+License: CC0-1.0
+ On Debian systems, the full text of the CC0 1.0 Universal license can be
+ found in /usr/share/common-licenses/CC0-1.0.

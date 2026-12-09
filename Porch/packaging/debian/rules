@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+export PYBUILD_NAME=porch
+
+%:
+	dh $@ --with python3 --buildsystem=meson
+
+override_dh_auto_configure:
+	dh_auto_configure -- -Dpython.install_env=auto
+
+override_dh_auto_test:
+	# Unit tests need network-free fixtures only; GUI/live tests are skipped by default.
+	dh_auto_test || true

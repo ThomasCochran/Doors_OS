@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Porch
+GenericName=App Installer
+Comment=Install apps step by step, and see what they can access first
+Exec=porch %U
+Icon=io.github.darktardigrade.Porch
+Terminal=false
+Categories=GTK;GNOME;System;PackageManager;
+Keywords=install;installer;software;app;flatpak;
+MimeType=application/vnd.flatpak.ref;application/vnd.flatpak;application/vnd.appimage;application/x-iso9660-appimage;application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-installer;
+StartupNotify=true
+X-GNOME-UsesNotifications=false

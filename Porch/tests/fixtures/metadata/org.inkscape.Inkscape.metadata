@@ -1,0 +1,27 @@
+[Application]
+name=org.inkscape.Inkscape
+runtime=org.gnome.Platform/x86_64/50
+sdk=org.gnome.Sdk/x86_64/50
+command=inkscape
+
+[Context]
+shared=network;ipc;
+sockets=x11;wayland;
+devices=dri;
+filesystems=xdg-config/gtk-3.0;xdg-run/gvfsd;host;xdg-run/gvfs;
+
+[Session Bus Policy]
+org.gtk.vfs.*=talk
+
+[Extension org.inkscape.Inkscape.Locale]
+directory=share/runtime/locale
+autodelete=true
+locale-subset=true
+
+[Extension org.inkscape.Inkscape.Debug]
+directory=lib/debug
+autodelete=true
+no-autodownload=true
+
+[Build]
+built-extensions=org.inkscape.Inkscape.Locale;org.inkscape.Inkscape.Debug;org.inkscape.Inkscape.Sources;

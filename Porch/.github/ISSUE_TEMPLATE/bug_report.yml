@@ -1,0 +1,44 @@
+name: Bug report
+description: Something didn't work the way it should
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Porch better! You don't need to be technical. Just tell us what happened.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, and what did Porch show?
+      placeholder: I double-clicked the Spotify file and Porch said …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+  - type: input
+    id: file
+    attributes:
+      label: Which app or file?
+      placeholder: e.g. https://dl.flathub.org/repo/appstream/org.videolan.VLC.flatpakref
+  - type: dropdown
+    id: distro
+    attributes:
+      label: Your Linux system
+      options: [Linux Mint, Zorin OS, Ubuntu, Fedora, Arch / CachyOS / Manjaro, Debian, Pop!_OS, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Porch version
+      description: Menu → About Porch, or `porch --version`
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: |
+        Run `porch --debug <file>` and paste the output, or attach `~/.local/state/porch/porch.log`.
+      render: text

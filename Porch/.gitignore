@@ -1,0 +1,15 @@
+__pycache__/
+*.py[co]
+.venv/
+.pytest_tmp/
+.pytest_cache/
+.ruff_cache/
+.smoke_home/
+build/
+dist/
+*.egg-info/
+tests/fixtures/downloads/*.AppImage
+destdir/
+packaging/aur/*.pkg.tar.*
+packaging/aur/src/
+packaging/aur/pkg/

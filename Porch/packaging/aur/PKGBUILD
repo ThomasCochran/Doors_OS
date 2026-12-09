@@ -1,0 +1,30 @@
+# Maintainer: DarkTardigrade <darktardigrade@users.noreply.github.com>
+pkgname=porch
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Friendly, step-by-step installer for Linux apps (Flatpak, AppImage, more)"
+arch=('any')
+url="https://github.com/DarkTardigrade/porch"
+license=('GPL-3.0-or-later')
+depends=('python>=3.11' 'python-gobject' 'gtk4' 'libadwaita' 'flatpak' 'xdg-utils')
+makedepends=('meson')
+checkdepends=('python-pytest' 'desktop-file-utils' 'appstream')
+optdepends=('packagekit: .deb support on Debian-family systems (not used on Arch)'
+            'fuse2: run older AppImages without extracting them'
+            'flatpak-xdg-utils: open links from Flatpak apps')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  arch-meson "$pkgname-$pkgver" build
+  meson compile -C build
+}
+
+check() {
+  meson test -C build --print-errorlogs
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 "$pkgname-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
