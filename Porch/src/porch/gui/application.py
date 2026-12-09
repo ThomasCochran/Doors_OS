@@ -13,6 +13,10 @@ from porch import APP_ID
 # of the system accent color (orange on Ubuntu). libadwaita derives the matching text
 # color (--accent-color) from --accent-bg-color, light and dark alike.
 ACCENT_GREEN = "#2E9632"
+# Above USER priority (800), not the usual APPLICATION (600): anything at USER priority,
+# such as ~/.config/gtk-4.0/gtk.css (some themes and tweak tools write one) or a
+# distribution's accent setting, otherwise silently wins and Porch stays orange.
+ACCENT_PRIORITY = Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
 ACCENT_CSS = f"""
 :root {{
   --accent-bg-color: {ACCENT_GREEN};
@@ -42,9 +46,7 @@ def apply_accent_color(display=None) -> Gtk.CssProvider | None:
         provider.load_from_string(accent_css())
     else:
         provider.load_from_data(accent_css(), -1)
-    Gtk.StyleContext.add_provider_for_display(
-        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-    )
+    Gtk.StyleContext.add_provider_for_display(display, provider, ACCENT_PRIORITY)
     return provider
 
 

@@ -199,6 +199,11 @@ apt_get install flatpak xdg-desktop-portal xdg-desktop-portal-gtk
 apt_get install xdg-desktop-portal-xapp || warn "xdg-desktop-portal-xapp not available; using the GTK portal only"
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 sudo flatpak install -y --noninteractive flathub org.chromium.Chromium
+# Game controllers for Flatpak games (Steam from Flathub): a Flatpak can't install the
+# system's device rules itself, so Steam warns "install steam-devices" without them.
+# steam-devices is in Ubuntu's multiverse section, which Ubuntu Server has on by default.
+apt_get install steam-devices \
+  || warn "steam-devices not available (is multiverse enabled?); game controllers may not work in Steam"
 
 # ── 6. Desktop + default settings for every user ─────────────────────────
 step "6. Default settings (wallpaper, theme, desktop icons, default apps)"
@@ -306,7 +311,9 @@ meson setup "$build/build" "$PORCH_SRC" --prefix=/usr >/dev/null
 meson install -C "$build/build" --destdir "$build/destdir" >/dev/null
 deb=$(python3 "$PORCH_SRC/scripts/build-deb.py" "$build/destdir" "$build/dist")
 chmod 644 "$deb"
-apt_get install "$deb"
+# --reinstall: Porch's version only changes when Porch/VERSION does, and apt skips a
+# package whose version is already installed, so a rebuilt Porch would never go in.
+apt_get install --reinstall "$deb"
 rm -rf "$build"
 porch --version >/dev/null 2>&1 || die "Porch was installed but 'porch --version' fails. See $LOG"
 info "Installed $(porch --version)"

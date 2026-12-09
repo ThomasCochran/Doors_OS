@@ -7,7 +7,7 @@
 **A friendly Linux desktop for people coming from Windows.** One solid Ubuntu LTS base, a
 thin layer of Doors settings and apps on top, and no terminal needed in everyday use.
 
-> **Doors is brand new (version 0.1.3).** Right now you build it yourself: you install
+> **Doors is brand new (version 0.1.4).** Right now you build it yourself: you install
 > Ubuntu Server, and a setup script called Carpentor turns it into Doors. Soon Doors will
 > be a real operating system with its own installer: download it, put it on a USB stick,
 > install, done. Until then, expect rough edges and big changes.
@@ -113,9 +113,10 @@ More in [Porch's README](Porch/README.md).
 
 ## Known problems
 
-- **Steam from Porch's Find Apps tab** installs, but may show a permission error when you
-  start it. This is being looked into. Steam's own `.deb` download from the Steam website
-  now opens in Porch (it used to fail with `unknown url type: ''`).
+- **Steam (from Find Apps) says to install `steam-devices`.** That's the system's rules for
+  game controllers, which a Flatpak app can't install itself. Carpentor now installs it;
+  on a Doors computer set up before that, run `./Update.sh` (or
+  `sudo apt install steam-devices`), then replug the controller or restart.
 
 Found something else? Please [open an issue](https://github.com/ThomasCochran/Doors_OS/issues).
 

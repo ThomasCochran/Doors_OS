@@ -173,18 +173,51 @@ def test_about_dialog():
     assert about.get_license_type() == Gtk.License.GPL_3_0
 
 
+def _rendered_color(widget):
+    """The (r, g, b) a widget is drawn with, a little in from its left edge."""
+    from gi.repository import Gdk, Graphene
+
+    window = widget.get_root()
+    w, h = widget.get_width(), widget.get_height()
+    snapshot = Gtk.Snapshot()
+    Gtk.WidgetPaintable.new(widget).snapshot(snapshot, w, h)
+    texture = window.get_renderer().render_texture(
+        snapshot.to_node(), Graphene.Rect().init(0, 0, w, h)
+    )
+    downloader = Gdk.TextureDownloader.new(texture)
+    downloader.set_format(Gdk.MemoryFormat.R8G8B8A8)
+    data, stride = downloader.download_bytes()
+    raw = data.get_data()
+    offset = (h // 2) * stride + (w // 6) * 4
+    return tuple(raw[offset : offset + 3])
+
+
 def test_accent_color_is_doors_green():
-    """Porch's buttons use the Doors green (#2E9632), not the system's orange."""
+    """Porch's buttons are drawn in the Doors green (#2E9632), not the system accent
+    (orange on Ubuntu). Checks the drawn pixels: a stylesheet that loads fine can still
+    lose to libadwaita's own accent, which is what happened at first."""
+    from gi.repository import Gdk
+
     from porch.gui.application import ACCENT_GREEN, accent_css, apply_accent_color
 
     assert ACCENT_GREEN.lower() == "#2e9632"
     assert ACCENT_GREEN in accent_css()
-    errors = []
+    # Like Ubuntu's orange accent or a ~/.config/gtk-4.0/gtk.css: Porch must still win.
+    display = Gdk.Display.get_default()
+    system = Gtk.CssProvider()
+    system.load_from_string(":root { --accent-bg-color: #ed5b00; }")
+    Gtk.StyleContext.add_provider_for_display(display, system, Gtk.STYLE_PROVIDER_PRIORITY_USER)
     provider = apply_accent_color()
     assert provider is not None
-    provider.connect("parsing-error", lambda *args: errors.append(args))
-    if hasattr(provider, "load_from_string"):
-        provider.load_from_string(accent_css())
-    else:
-        provider.load_from_data(accent_css(), -1)
-    assert errors == []
+    window = Gtk.Window()
+    button = Gtk.Button(label="Next", css_classes=["suggested-action"])
+    window.set_child(button)
+    window.present()
+    assert wait_for(lambda: button.get_width() > 0)
+    pump(0.2)
+    try:
+        assert _rendered_color(button) == (0x2E, 0x96, 0x32)
+    finally:
+        window.destroy()
+        Gtk.StyleContext.remove_provider_for_display(display, provider)
+        Gtk.StyleContext.remove_provider_for_display(display, system)

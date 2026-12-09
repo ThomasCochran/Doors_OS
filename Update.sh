@@ -71,19 +71,14 @@ else
   before=$(sha256sum "$SELF" | cut -d' ' -f1)
   head_before=$(git -C "$REPO" rev-parse HEAD)
   # Files changed by hand make git refuse to download changes to those same files.
-  # Offer to set them aside (git stash: nothing is lost) rather than failing later.
+  # Set them aside automatically (git stash: nothing is lost, they can be brought back).
+  # To install hand-edited files instead, use --no-pull.
   changed=$(git -C "$REPO" status --porcelain --untracked-files=no)
   if [[ -n $changed ]]; then
-    warn "These Doors files were changed by hand:"
+    warn "These Doors files were changed by hand, so Update set the changes aside:"
     sed 's/^.. /       /' <<<"$changed"
-    read -r -p "   Set these changes aside (git stash) and download the newest Doors? [Y/n] " answer \
-      </dev/tty || answer=n
-    if [[ ${answer:-y} =~ ^[Yy]$ ]]; then
-      git -C "$REPO" stash push -q -m "Set aside by Update.sh $(date -Is)"
-      info "Set aside. To get them back later: git -C $REPO stash pop"
-    else
-      die "Not updating. Undo the changes (git -C $REPO checkout -- <file>), or keep them and run ./Update.sh --no-pull."
-    fi
+    git -C "$REPO" stash push -q -m "Set aside by Update.sh $(date -Is)"
+    info "To get them back: git -C $REPO stash pop (or keep them: ./Update.sh --no-pull)"
   fi
   # -q: git's own "Already up to date." reads like Update's verdict on Doors; it isn't.
   if ! git -C "$REPO" pull --ff-only -q; then
