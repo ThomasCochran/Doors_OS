@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import sys
 import textwrap
+from shlex import quote
 
 from porch.core.download import flathub_ref_url
 from porch.core.inspect import AppReport
@@ -212,7 +213,7 @@ def render_plan(plan: InstallPlan) -> str:
 
 def render_windows_help(program) -> str:
     """What to do instead of installing a Windows program."""
-    from porch.core.windows import HONESTY, suggest
+    from porch.core.windows import HONESTY, LUTRIS_HONESTY, suggest
 
     s = suggest(program)
     lines = [
@@ -230,6 +231,12 @@ def render_windows_help(program) -> str:
         )
         lines += [f"  • {alt.name}: {alt.why}  (Flathub: {alt.flathub})" for alt in s.alternatives]
     lines.append("")
-    lines.append("Or run the Windows program with Bottles (com.usebottles.bottles on Flathub).")
-    lines.append(f"  Note: {HONESTY}")
+    if s.lutris:
+        lines.append(f"Or let Porch set up {s.lutris.name} with Lutris:")
+        lines.append(f"    porch install --windows {quote(program.path)}")
+        lines.append(f"  Note: {LUTRIS_HONESTY.format(name=s.lutris.name)}")
+    else:
+        lines.append("Or let Porch set up the Windows program with Bottles:")
+        lines.append(f"    porch install --windows {quote(program.path)}")
+        lines.append(f"  Note: {HONESTY}")
     return "\n".join(lines)

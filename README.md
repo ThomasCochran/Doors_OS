@@ -7,7 +7,7 @@
 **A friendly Linux desktop for people coming from Windows.** One solid Ubuntu LTS base, a
 thin layer of Doors settings and apps on top, and no terminal needed in everyday use.
 
-> **Doors is brand new (version 0.1.6).** Right now you build it yourself: you install
+> **Doors is brand new (version 0.1.7).** Right now you build it yourself: you install
 > Ubuntu Server, and a setup script called Carpentor turns it into Doors. Soon Doors will
 > be a real operating system with its own installer: download it, put it on a USB stick,
 > install, done. Until then, expect rough edges and big changes.
@@ -102,7 +102,11 @@ Installing apps is where most people give up on Linux. Porch is Doors' answer: t
 - **Find Apps:** search all of Flathub, the main app store for Linux, by name or by what
   you want to do ("photo editor"). Verified developers get a ✔.
 - **Downloaded a Windows program?** Porch suggests the Linux version or a good
-  alternative, and offers to run it anyway with Bottles.
+  alternative. If you want the Windows program anyway, press **Set Up** and Porch does the
+  work for you: it installs Bottles, gives the program its own Windows space, runs its
+  installer and puts it in your app menu. Game launchers (Epic, GOG Galaxy, Battle.net, EA
+  app, Ubisoft Connect, Rockstar) are set up with Lutris's tested install scripts instead.
+  No need to learn Bottles or Lutris yourself.
 - **Safe by default:** installs just for you without a password, asks before adding any
   new app source, never quietly downgrades an app, and explains problems (no internet,
   full disk, damaged file) in words a person can act on.
@@ -128,7 +132,7 @@ Found something else? Please [open an issue](https://github.com/ThomasCochran/Do
 | `Carpentor.sh` | The setup script that turns Ubuntu Server into Doors |
 | `Update.sh` | Brings an existing Doors computer up to the newest version |
 | `Porch/` | Porch, the app installer (its own [README](Porch/README.md)) |
-| `assets/` | Doors and Porch logos, wallpapers (`DoorPaper/`), logo drafts (`ideas/`) |
+| `assets/` | Doors and Porch logos, wallpapers (`DoorPaper/`), text banners and the fastfetch logo (`branding/`), logo drafts (`ideas/`) |
 | `VERSION` | The Doors version |
 | `LICENSE` | The GNU GPL v3 (Doors is GPL-3.0-or-later) |
 

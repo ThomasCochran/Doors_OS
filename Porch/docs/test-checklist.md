@@ -20,7 +20,7 @@ Tick per distro.
 | 9 | AppImage install → menu entry → launch → uninstall | ☐ | ☐ | ☐ | ☐ | 🤖 (synthetic + appimagetool read) |
 | 10 | AppImage without FUSE → no-FUSE mode works | ☐ | ☐ | ☐ | ☐ | 🤖 menu entry check |
 | 11 | `.deb` install/remove via PackageKit | ☐ | ☐ | ☐ | n/a | n/a (hidden 🤖) |
-| 12 | `.exe` → Linux version / Bottles | ☐ | ☐ | ☐ | ☐ | 🤖 |
+| 12 | `.exe` → Linux version / set up with Bottles or Lutris | ☐ | ☐ | ☐ | ☐ | 🤖 |
 | 13 | Installed Apps: search, uninstall with/without data, cleanup | ☐ | ☐ | ☐ | ☐ | 🤖 real app round trip |
 | 14 | Orca, keyboard-only, large text, high contrast | ☐ | ☐ | ☐ | ☐ | 🤖 names/mnemonics only |
 | 15 | Startup < 1 s, memory < 250 MB | ☐ | ☐ | ☐ | ☐ | 🤖 0.27 s / 103 MB |

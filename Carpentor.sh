@@ -47,9 +47,14 @@ trap 'die "Carpentor stopped at line $LINENO. See $LOG"' ERR
 # ── preflight ────────────────────────────────────────────────────────────
 [[ $EUID -ne 0 ]] || die "Run Carpentor as your normal user, not with sudo. It asks for the password itself."
 [[ -r /etc/os-release ]] && . /etc/os-release
+# Once Doors is set up, /etc/os-release says Doors OS (step 10); Ubuntu's own copy is kept
+# next to it, so a second run (Update.sh) still checks the Ubuntu release underneath.
+if [[ "${ID:-}" == doors && -r /usr/lib/os-release.ubuntu ]]; then
+  . /usr/lib/os-release.ubuntu
+fi
 [[ "${ID:-}" == ubuntu ]] || die "Carpentor is made for Ubuntu Server (found: ${PRETTY_NAME:-unknown})."
 [[ "${VERSION_ID:-}" == 26.04 ]] || warn "Made for Ubuntu 26.04; you have ${VERSION_ID:-?}. Carrying on anyway."
-[[ -d "$ASSETS/DoorPaper" ]] || die "Can't find $ASSETS/DoorPaper. Run Carpentor from inside the Doors_OS repo."
+[[ -d "$ASSETS/DoorPaper" && -d "$ASSETS/branding" ]] || die "Can't find $ASSETS/DoorPaper. Run Carpentor from inside the Doors_OS repo."
 
 echo "Carpentor will turn this Ubuntu Server into Doors OS. Your password is needed for system changes."
 sudo -v
@@ -350,10 +355,104 @@ with open(path, "w") as f:
     cp.write(f, space_around_delimiters=False)
 PY
 
+# ── 10. Doors branding ───────────────────────────────────────────────────
+# The name everywhere the system says what it is: "Doors OS" instead of "Ubuntu".
+# Ubuntu stays underneath (ID_LIKE=ubuntu, same codename), so apt, PPAs and release
+# upgrades keep working; only the name, the banners and the logo change.
+step "10. Doors branding (name, login banners, fastfetch logo, login screen)"
+DOORS_VERSION=$(tr -d '[:space:]' < "$REPO/VERSION")
+sudo install -D -m 644 "$ASSETS/branding/banner.txt" /usr/share/doors/banner.txt
+sudo install -D -m 644 "$ASSETS/branding/banner-with-logo.txt" /usr/share/doors/banner-with-logo.txt
+sudo install -D -m 644 "$ASSETS/branding/fastfetch-logo.txt" /usr/share/doors/fastfetch-logo.txt
+
+# os-release: base-files owns /usr/lib/os-release and would put Ubuntu's back on every
+# upgrade. A dpkg diversion makes base-files write its copy to os-release.ubuntu instead,
+# and Doors' own file stays. (/etc/os-release is a link to /usr/lib/os-release.)
+if ! dpkg-divert --list /usr/lib/os-release | grep -q os-release.ubuntu; then
+  sudo dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.ubuntu --add /usr/lib/os-release
+fi
+[[ -r /usr/lib/os-release.ubuntu ]] || die "Couldn't keep Ubuntu's os-release as /usr/lib/os-release.ubuntu"
+ubuntu_field() { sed -n "s/^$1=//p" /usr/lib/os-release.ubuntu | tr -d '"' | head -n1; }
+UBU_VERSION=$(ubuntu_field VERSION)
+UBU_CODENAME=$(ubuntu_field VERSION_CODENAME)
+write_file 644 /usr/lib/os-release <<EOF
+PRETTY_NAME="Doors OS $DOORS_VERSION"
+NAME="Doors OS"
+VERSION_ID="$DOORS_VERSION"
+VERSION="$DOORS_VERSION (based on Ubuntu $UBU_VERSION)"
+VERSION_CODENAME=$UBU_CODENAME
+ID=doors
+ID_LIKE="ubuntu debian"
+HOME_URL="https://github.com/ThomasCochran/Doors_OS"
+SUPPORT_URL="https://github.com/ThomasCochran/Doors_OS"
+BUG_REPORT_URL="https://github.com/ThomasCochran/Doors_OS/issues"
+UBUNTU_CODENAME=$UBU_CODENAME
+LOGO=doors-logo
+EOF
+[[ -L /etc/os-release || ! -e /etc/os-release ]] || sudo rm -f /etc/os-release
+sudo ln -sfn ../usr/lib/os-release /etc/os-release
+# lsb-release: keep DISTRIB_ID=Ubuntu (Ubuntu's release-upgrade tools check it), change
+# only the description that people see ("Welcome to …", System Info).
+sudo sed -i "s/^DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION=\"Doors OS $DOORS_VERSION\"/" /etc/lsb-release
+
+# Text login screen (before the desktop starts, or on Ctrl+Alt+F3): logo and banner.
+{ cat /usr/share/doors/banner-with-logo.txt; echo; echo 'Doors OS \n \l'; echo; } \
+  | write_file 644 /etc/issue
+echo "Doors OS $DOORS_VERSION" | write_file 644 /etc/issue.net
+# Message after a text login: the Doors banner instead of Ubuntu's header, help links and news.
+write_file 755 /etc/update-motd.d/00-doors-header <<'EOF'
+#!/bin/sh
+# Doors OS: banner shown after a text login (installed by Carpentor).
+cat /usr/share/doors/banner.txt
+. /etc/os-release
+printf '\nWelcome to %s (%s %s)\n' "$PRETTY_NAME" "$(uname -o)" "$(uname -r)"
+EOF
+for f in 00-header 10-help-text 50-motd-news; do
+  if [[ -e /etc/update-motd.d/$f ]]; then sudo chmod -x "/etc/update-motd.d/$f"; fi
+done
+if [[ -e /etc/default/motd-news ]]; then
+  sudo sed -i 's/^ENABLED=.*/ENABLED=0/' /etc/default/motd-news
+fi
+
+# fastfetch: the Doors logo next to the system info, for every user ($1 = Doors green).
+apt_get install fastfetch || warn "fastfetch not available; skipping its Doors logo"
+{ printf '$1'; cat /usr/share/doors/fastfetch-logo.txt; } | write_file 644 /usr/share/doors/fastfetch-logo-color.txt
+write_file 644 /etc/xdg/fastfetch/config.jsonc <<'EOF'
+// Doors OS: fastfetch with the Doors logo (installed by Carpentor).
+// Your own ~/.config/fastfetch/config.jsonc wins over this one.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/doors/fastfetch-logo-color.txt",
+    "color": { "1": "green" },
+    "padding": { "right": 2 }
+  },
+  "display": { "color": { "keys": "green" } },
+  "modules": [
+    "title", "separator", "os", "host", "kernel", "uptime", "packages", "shell",
+    "de", "wm", "theme", "icons", "terminal", "cpu", "gpu", "memory", "disk", "break", "colors"
+  ]
+}
+EOF
+
+# Login screen: Doors logo and wallpaper instead of Ubuntu's.
+write_file 644 /etc/lightdm/slick-greeter.conf <<'EOF'
+# Doors OS login screen (installed by Carpentor).
+[Greeter]
+background=/usr/share/backgrounds/doors/IRLD1.jpg
+logo=/usr/share/icons/hicolor/scalable/apps/doors-logo.svg
+theme-name=Fluent-Dark
+icon-theme-name=Fluent-dark
+draw-user-backgrounds=false
+EOF
+
+info "This computer now calls itself $(. /etc/os-release && echo "$PRETTY_NAME")"
+
 # ── done ─────────────────────────────────────────────────────────────────
 # Remember which Doors this computer now has, so Update.sh can tell what's new.
 {
-  echo "DOORS_VERSION=$(tr -d '[:space:]' < "$REPO/VERSION")"
+  echo "DOORS_VERSION=$DOORS_VERSION"
   echo "DOORS_COMMIT=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "DOORS_INSTALLED=$(date -Is)"
 } | write_file 644 /etc/doors-release

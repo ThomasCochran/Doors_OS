@@ -5,8 +5,21 @@ and offers, in this order:
 
 1. **The Linux version** of the same app on Flathub, if there is one (Spotify, Firefox, Zoom…).
 2. **Linux apps that do the same job** (Office → LibreOffice, Photoshop → GIMP/Krita…).
-3. **Run it with Bottles** (Wine), or **Get Bottles** from Flathub if it isn't installed,
-   with an honest note: *some Windows programs work well, some don't work at all.*
+3. **Set it up anyway**, with an honest note: *some Windows programs work well, some don't
+   work at all.* Porch does every step itself, so the person never has to open another app:
+   - **Bottles** (most programs): Porch installs Bottles from Flathub if needed, makes a
+     separate bottle for the program, runs its installer there (a program that needs no
+     installing is copied in), and adds the Start Menu entries the installer made to the app
+     menu. The program shows up in **Installed Apps**; uninstalling it deletes its bottle.
+     If Bottles has never been opened, Porch opens it once for its welcome steps (it
+     downloads its Windows tools) and then tries again.
+   - **Lutris** (game launchers): for entries with a `lutris` script (Epic, GOG Galaxy,
+     Battle.net, EA app, Ubisoft Connect, Rockstar), Porch installs Lutris if needed and
+     starts that install script. Lutris downloads the launcher and sets it up with the fixes
+     it needs.
+
+   The code is in [`src/porch/core/wine.py`](../src/porch/core/wine.py); the same works in a
+   terminal with `porch install --windows FILE.exe`.
 
 Porch identifies the program from the **version info inside the `.exe`** (ProductName,
 CompanyName) and from the **file name** (`Firefox Setup 131.0.exe`, `vlc-3.0.21-win64.exe`).
@@ -36,8 +49,9 @@ Everything lives in one file: [`src/porch/data/windows-alternatives.json`](../sr
 | `match` | words found in the installer's file name or product name. Short words (≤ 4 letters) only match at the **start** of the name, longer ones anywhere |
 | `native` | *(optional)* `{flathub, name}`: the same app, made for Linux |
 | `alternatives` | *(optional)* list of `{flathub, name, why}`. `why` is one short, friendly sentence |
+| `lutris` | *(optional)* `{slug, name}`: set it up with the Lutris install script at `https://lutris.net/games/<slug>/` instead of Bottles. For games and game launchers |
 
-Every entry needs `native` or at least one alternative. Check your change:
+Every entry needs `native`, at least one alternative, or `lutris`. Check your change:
 
 ```sh
 PYTHONPATH=src python3 -c "from porch.core.windows import *; print(validate_alternatives(load_alternatives()))"

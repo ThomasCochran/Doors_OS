@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from gi.repository import Adw, GObject, Gtk
 
-from porch.core.windows import HONESTY, FlathubApp, Suggestion
+from porch.core.windows import HONESTY, LUTRIS_HONESTY, FlathubApp, Suggestion
 from porch.gui.widgets import label, scrolled
 
 
@@ -17,8 +17,7 @@ class WindowsHelpView(Gtk.Box):
     def __init__(
         self,
         on_install: Callable[[FlathubApp], None],
-        on_bottles: Callable[[], None],
-        on_get_bottles: Callable[[], None],
+        on_setup: Callable[[], None],
     ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.on_install = on_install
@@ -35,23 +34,17 @@ class WindowsHelpView(Gtk.Box):
         box.append(self.native_group)
         box.append(self.alt_group)
 
-        bottles = Adw.PreferencesGroup(title="Run the Windows program anyway")
-        self.bottles_row = Adw.ActionRow(
-            title="Run it with Bottles", subtitle=HONESTY, subtitle_lines=0
+        # Porch does the setting up itself (Bottles or Lutris): no other app to learn.
+        setup = Adw.PreferencesGroup(title="Use the Windows program anyway")
+        self.setup_row = Adw.ActionRow(
+            title="Set it up with Bottles", subtitle=HONESTY, subtitle_lines=0
         )
-        self.bottles_row.add_prefix(Gtk.Image(icon_name="applications-games-symbolic"))
-        self.bottles_button = Gtk.Button(
-            label="_Open with Bottles", use_underline=True, valign=Gtk.Align.CENTER
-        )
-        self.bottles_button.connect("clicked", lambda *_args: on_bottles())
-        self.get_bottles_button = Gtk.Button(
-            label="_Get Bottles", use_underline=True, valign=Gtk.Align.CENTER
-        )
-        self.get_bottles_button.connect("clicked", lambda *_args: on_get_bottles())
-        self.bottles_row.add_suffix(self.bottles_button)
-        self.bottles_row.add_suffix(self.get_bottles_button)
-        bottles.add(self.bottles_row)
-        box.append(bottles)
+        self.setup_row.add_prefix(Gtk.Image(icon_name="applications-games-symbolic"))
+        self.setup_button = Gtk.Button(label="_Set Up", use_underline=True, valign=Gtk.Align.CENTER)
+        self.setup_button.connect("clicked", lambda *_args: on_setup())
+        self.setup_row.add_suffix(self.setup_button)
+        setup.add(self.setup_row)
+        box.append(setup)
         self.append(scrolled(box))
         self._rows: list[Adw.ActionRow] = []
 
@@ -71,7 +64,8 @@ class WindowsHelpView(Gtk.Box):
         self._rows.append(row)
         return row
 
-    def show(self, suggestion: Suggestion, bottles_installed: bool) -> None:
+    def show(self, suggestion: Suggestion, helper_installed: bool | None = None) -> None:
+        """``helper_installed``: is Bottles (or Lutris) there already? ``None``: not known yet."""
         program = suggestion.program
         for row in self._rows:  # show() can be called again (e.g. once Bottles is checked)
             for group in (self.native_group, self.alt_group):
@@ -96,15 +90,31 @@ class WindowsHelpView(Gtk.Box):
         else:
             self.intro.set_label(
                 "Linux can't install Windows programs directly, and Porch doesn't know a "
-                f"Linux version of “{name}”. You can try running it with Bottles."
+                f"Linux version of “{name}”. Porch can set it up to run anyway."
             )
         for alt in suggestion.alternatives:
             self.alt_group.add(self._app_row(alt, not suggestion.native))
         self.alt_group.set_visible(bool(suggestion.alternatives))
         if suggestion.native and suggestion.alternatives:
             self.alt_group.set_title("Other good choices")
-        self.bottles_button.set_visible(bottles_installed)
-        self.get_bottles_button.set_visible(not bottles_installed)
+        helper = "Lutris" if suggestion.lutris else "Bottles"
+        if suggestion.lutris:
+            self.setup_row.set_title(f"Set up {suggestion.lutris.name} with Lutris")
+            subtitle = LUTRIS_HONESTY.format(name=suggestion.lutris.name)
+        else:
+            self.setup_row.set_title("Set it up with Bottles")
+            subtitle = HONESTY
+        if helper_installed is False:
+            subtitle += f" Porch installs {helper} first, from Flathub."
+        self.setup_row.set_subtitle(GObject.markup_escape_text(subtitle))
+        self.setup_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [f"Set up {name} with {helper}"]
+        )
+        # The main choice when there's nothing made for Linux.
+        if suggestion.native or suggestion.alternatives:
+            self.setup_button.remove_css_class("suggested-action")
+        else:
+            self.setup_button.add_css_class("suggested-action")
 
     def rows(self) -> list[Adw.ActionRow]:
         return list(self._rows)

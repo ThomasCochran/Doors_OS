@@ -44,11 +44,18 @@ from porch.core.preflight import (
 )
 from porch.core.shortcuts import add_desktop_shortcut
 from porch.core.windows import (
-    BOTTLES_ID,
     FlathubApp,
-    bottles_installed,
-    open_with_bottles,
+    Suggestion,
+    flatpak_app_installed,
+    open_bottles,
     suggest,
+)
+from porch.core.wine import (
+    BOTTLES_ID,
+    LUTRIS_ID,
+    BottlesInstaller,
+    BottlesNotReadyError,
+    install_with_lutris,
 )
 from porch.gui.application import add_window_actions, menu_button
 from porch.gui.dialogs import confirm
@@ -101,6 +108,8 @@ class InstallWindow(Adw.ApplicationWindow):
         alternative_finder: Callable | None = None,
         bottles_check: Callable[[], bool] | None = None,
         url: str | None = None,
+        windows_installer: BottlesInstaller | None = None,
+        lutris_starter: Callable | None = None,
     ):
         super().__init__(application=application, title="Porch")
         self.set_default_size(*DEFAULT_SIZE)
@@ -114,7 +123,14 @@ class InstallWindow(Adw.ApplicationWindow):
         self.debs = deb_installer
         self.alternative_finder = alternative_finder or find_flathub_alternative
         self.alternative = None
-        self.bottles_check = bottles_check or bottles_installed
+        # helper_check(app_id): is Bottles / Lutris installed? (bottles_check: for tests)
+        self.helper_check = (
+            (lambda _app_id: bottles_check()) if bottles_check else flatpak_app_installed
+        )
+        self.bottles = windows_installer or BottlesInstaller()
+        self.lutris_starter = lutris_starter or install_with_lutris
+        self.suggestion: Suggestion | None = None
+        self.windows_entry = None  # what BottlesInstaller set up
         self.launcher = launcher or self._default_launch
         self.plan: InstallPlan | None = None
         self.cancellable: Gio.Cancellable | None = None
@@ -153,11 +169,7 @@ class InstallWindow(Adw.ApplicationWindow):
 
         self.error_view = ErrorView(self.close, self.retry)
         self.installed_view = AlreadyInstalledView(self._on_launch, self.start_update)
-        self.windows_view = WindowsHelpView(
-            self.open_flathub_app,
-            self._open_with_bottles,
-            lambda: self.open_flathub_app(FlathubApp(BOTTLES_ID, "Bottles")),
-        )
+        self.windows_view = WindowsHelpView(self.open_flathub_app, self.start_windows_setup)
 
         self.root_stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.root_stack.add_named(loading, "loading")
@@ -255,12 +267,30 @@ class InstallWindow(Adw.ApplicationWindow):
 
     def _show_windows_help(self, report: AppReport) -> None:
         self.title_widget.set_subtitle(report.display_name)
-        suggestion = suggest(report.ref)
-        self.windows_view.show(suggestion, False)
+        suggestion = self.suggestion = suggest(report.ref)
+        self.windows_view.show(suggestion)
         self.root_stack.set_visible_child_name("windows")
+        helper = LUTRIS_ID if suggestion.lutris else BOTTLES_ID
         run_in_thread(
-            self.bottles_check, lambda ok: self.windows_view.show(suggestion, ok), _ignore
+            lambda: self.helper_check(helper),
+            lambda ok: self.windows_view.show(suggestion, ok),
+            _ignore,
         )
+
+    def start_windows_setup(self) -> None:
+        """Set the Windows program up with Bottles or Lutris (the person just watches)."""
+        if self.report is None or self.suggestion is None:
+            return
+        self.mode = "windows"
+        lutris = self.suggestion.lutris
+        name = lutris.name if lutris else self.report.display_name
+        self.title_widget.set_subtitle(f"Setting up {name}")
+        self.installing.heading.set_label("Setting up…")
+        self.finished.set_app_name(name)
+        self.wizard.set_pages([self.installing, self.finished])
+        self.root_stack.set_visible_child_name("wizard")
+        if not self.busy:  # set_pages doesn't always count as a page change
+            self.start_install()
 
     def _prepare_deb(self, report: AppReport) -> list[WizardPage] | None:
         """Warning page and summary for a .deb, or ``None`` if it can't be installed here."""
@@ -389,6 +419,8 @@ class InstallWindow(Adw.ApplicationWindow):
             on_main(self._show_progress, ProgressInfo(fraction, text))
 
         def work():
+            if ref.is_windows:
+                return self._setup_windows(ref, callbacks, cancellable)
             if ref.is_deb:
                 return self._debs().install(ref, progress=simple_progress, cancellable=cancellable)
             if ref.is_appimage:
@@ -405,6 +437,86 @@ class InstallWindow(Adw.ApplicationWindow):
             return self.installer.install(ref, callbacks, cancellable, reinstall=reinstall)
 
         run_in_thread(work, self._install_done, self._install_failed)
+
+    def _setup_windows(self, program, callbacks: Callbacks, cancellable):
+        """In a worker thread: get Bottles/Lutris if needed, then let it do the work."""
+        lutris = self.suggestion.lutris
+        helper_id, helper = (LUTRIS_ID, "Lutris") if lutris else (BOTTLES_ID, "Bottles")
+        # Getting the helper is the first part of the bar, the setup itself the rest.
+        share = 0.0 if self.helper_check(helper_id) else (0.9 if lutris else 0.4)
+        if share:
+            on_main(self._show_progress, ProgressInfo(0.0, f"Getting {helper} from Flathub"))
+            require_online(flathub_ref_url(helper_id), online=self.online_check)
+            helper_ref = load_source(fetch_flatpakref(flathub_ref_url(helper_id)))
+            if self.installer.state(helper_ref).installed:
+                share = 0.0  # installed somewhere helper_check didn't look (custom folder)
+            else:
+                outer = callbacks.progress
+
+                def scaled(info: ProgressInfo) -> None:
+                    outer(ProgressInfo(info.fraction * share, f"Getting {helper}", info.status))
+
+                helper_callbacks = Callbacks(
+                    confirm_remote=callbacks.confirm_remote,
+                    progress=scaled,
+                    warning=callbacks.warning,
+                )
+                self.installer.install(helper_ref, helper_callbacks, cancellable)
+        if lutris:
+            on_main(self._show_progress, ProgressInfo(0.95, f"Starting Lutris for {lutris.name}"))
+            self.lutris_starter(lutris)
+            return lutris
+
+        def progress(fraction: float, text: str) -> None:
+            on_main(self._show_progress, ProgressInfo(share + fraction * (1 - share), text))
+
+        if not program.product_name and self.suggestion.windows_name:
+            program.product_name = self.suggestion.windows_name  # not "npp.8.6.Installer"
+
+        return self.bottles.install(program, progress=progress, cancellable=cancellable)
+
+    def _windows_done(self, result) -> None:
+        self.windows_entry = None
+        if self.suggestion and result is self.suggestion.lutris:
+            self.finished.status_page.set_title(f"Lutris is setting up {result.name}")
+            self.finished.status_page.set_description(
+                "Follow the steps in the Lutris window. When it's done, "
+                f"{result.name} is in your app menu."
+            )
+            self.finished.launch_button.set_visible(False)
+            return
+        self.windows_entry = result
+        launchers = result.extra.get("launchers", [])
+        self.finished.launch_button.set_visible(True)
+        if launchers:
+            self.finished.set_app_name(result.name)
+            names = ", ".join(launcher["name"] for launcher in launchers)
+            self.finished.status_page.set_description(
+                f"It's in your app menu ({names}), just like your other apps. It runs in its "
+                "own Windows space, and Installed Apps can remove it again."
+            )
+            self.finished.launch_button.set_label("_Launch now")
+        else:
+            self.finished.status_page.set_title(f"The {result.name} installer has finished")
+            self.finished.status_page.set_description(
+                "Porch didn't find what it installed yet. If the installer is still open, "
+                "finish it, then press Check Again."
+            )
+            self.finished.launch_button.set_label("_Check Again")
+
+    def _rescan_windows(self) -> None:
+        app_id = self.windows_entry.app_id
+        self.finished.launch_button.set_sensitive(False)
+
+        def done(entry) -> None:
+            self.finished.launch_button.set_sensitive(True)
+            self._windows_done(entry)
+
+        def failed(exc) -> None:
+            self.finished.launch_button.set_sensitive(True)
+            self.finished.set_warnings([str(exc)])
+
+        run_in_thread(lambda: self.bottles.rescan(app_id), done, failed)
 
     def _confirm_remote_from_thread(self, request: RemoteRequest) -> bool:
         def ask(reply):
@@ -426,6 +538,13 @@ class InstallWindow(Adw.ApplicationWindow):
     def _install_done(self, result) -> None:
         self.busy = False
         self.cancellable = None
+        if self.report is not None and self.report.is_windows:
+            self._windows_done(result)
+            self.installing.set_progress(1.0, "Done")
+            self.installing.set_property("ready", True)
+            self.finished.set_warnings(self.warnings)
+            self.wizard.go_to_page(self.finished)
+            return
         if self.summary.add_to_desktop and self.report is not None and not self.report.is_deb:
             try:
                 if self.report.is_appimage:
@@ -449,6 +568,26 @@ class InstallWindow(Adw.ApplicationWindow):
         if isinstance(exc, CancelledError) and user_cancelled:
             self.close()
             return
+        if isinstance(exc, BottlesNotReadyError):
+            # Bottles downloads its Windows tools on its first start; only it can do that.
+            try:
+                open_bottles()
+            except PorchError as open_exc:
+                log.warning("couldn't open Bottles: %r", open_exc)
+            self.show_error(
+                exc,
+                hint=(
+                    "Porch opened Bottles for you. Go through its welcome steps (it downloads "
+                    "what it needs to run Windows programs), close it, then press Try Again."
+                ),
+            )
+            return
+        if self.mode == "windows":
+            self.show_error(
+                as_porch_error(exc, "The Windows program couldn't be set up."),
+                can_retry=not isinstance(exc, CancelledError),
+            )
+            return
         self.show_error(
             as_porch_error(exc, "Something went wrong while installing."),
             hint="Nothing was changed on your computer.",
@@ -465,7 +604,7 @@ class InstallWindow(Adw.ApplicationWindow):
                 self.load_file(self.path)
             return
         self.root_stack.set_visible_child_name("wizard")
-        if self.mode == "update":
+        if self.mode in ("update", "windows"):
             self.wizard.go_to_page(self.installing)
             self.start_install()
         else:
@@ -523,26 +662,19 @@ class InstallWindow(Adw.ApplicationWindow):
         replacement.present()
         self.close()
 
-    def _open_with_bottles(self) -> None:
-        if self.report is None:
-            return
-        path = self.report.ref.path
-        run_in_thread(
-            lambda: open_with_bottles(path),
-            lambda _r: self.close(),
-            lambda exc: self.show_error(
-                as_porch_error(exc, "Bottles couldn't be started."), can_retry=False
-            ),
-        )
-
     def _default_launch(self, app_id: str) -> None:
-        if self.report is not None and self.report.is_appimage:
+        if self.windows_entry is not None:
+            self.bottles.launch(self.windows_entry.app_id)
+        elif self.report is not None and self.report.is_appimage:
             self.appimages.launch(app_id)
         else:
             launch(app_id, self.installer)
 
     def _on_launch(self, _button=None) -> None:
         if self.report is None:
+            return
+        if self.windows_entry is not None and not self.windows_entry.extra.get("launchers"):
+            self._rescan_windows()
             return
         app_id = self.report.app_id
         run_in_thread(

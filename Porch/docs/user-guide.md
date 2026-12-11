@@ -25,7 +25,7 @@ cancelled install cleans up after itself.
 | `.flatpak` | The whole app in one file. Works offline. Warns you if it isn't signed |
 | `.AppImage` | Warns that AppImages aren't sandboxed, puts it in `~/Applications` and your app menu |
 | `.deb` | (Mint, Ubuntu, Zorin…) Warns that it gets full access, suggests the Flathub version, asks for your password |
-| `.exe` / `.msi` | Windows programs: Porch suggests the Linux version or an alternative, or Bottles |
+| `.exe` / `.msi` | Windows programs: Porch suggests the Linux version or an alternative, or sets the program up for you with Bottles (Lutris for game launchers) |
 
 ## Finding new apps
 

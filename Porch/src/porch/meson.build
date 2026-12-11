@@ -4,7 +4,7 @@ python.install_sources(
   subdir: 'porch',
 )
 python.install_sources(
-  files('core/__init__.py', 'core/appimage.py', 'core/appstream.py', 'core/bundle.py', 'core/config.py', 'core/deb.py', 'core/detect.py', 'core/download.py', 'core/errors.py', 'core/flatpak_backend.py', 'core/flatpakref.py', 'core/inspect.py', 'core/installed.py', 'core/installer.py', 'core/integration.py', 'core/log.py', 'core/metadata.py', 'core/packagekit.py', 'core/paths.py', 'core/permissions.py', 'core/preflight.py', 'core/registry.py', 'core/shortcuts.py', 'core/squashfs.py', 'core/store.py', 'core/units.py', 'core/versions.py', 'core/windows.py'),
+  files('core/__init__.py', 'core/appimage.py', 'core/appstream.py', 'core/bundle.py', 'core/config.py', 'core/deb.py', 'core/detect.py', 'core/download.py', 'core/errors.py', 'core/flatpak_backend.py', 'core/flatpakref.py', 'core/inspect.py', 'core/installed.py', 'core/installer.py', 'core/integration.py', 'core/log.py', 'core/metadata.py', 'core/packagekit.py', 'core/paths.py', 'core/permissions.py', 'core/preflight.py', 'core/registry.py', 'core/shortcuts.py', 'core/squashfs.py', 'core/store.py', 'core/units.py', 'core/versions.py', 'core/windows.py', 'core/wine.py'),
   subdir: 'porch' / 'core',
 )
 python.install_sources(

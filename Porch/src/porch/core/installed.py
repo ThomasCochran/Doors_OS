@@ -23,14 +23,19 @@ SCOPE_LABELS = {
     SYSTEM: "for everyone",
     "path": "in a custom folder",
 }
-KIND_LABELS = {"flatpak": "Flatpak", "appimage": "AppImage", "deb": "Debian package"}
+KIND_LABELS = {
+    "flatpak": "Flatpak",
+    "appimage": "AppImage",
+    "deb": "Debian package",
+    "windows": "Windows program (Bottles)",
+}
 
 
 @dataclass
 class InstalledApp:
     app_id: str
     name: str
-    kind: str = "flatpak"  # "flatpak", "appimage", "deb"
+    kind: str = "flatpak"  # "flatpak", "appimage", "deb", "windows"
     version: str = ""
     branch: str = ""
     summary: str = ""

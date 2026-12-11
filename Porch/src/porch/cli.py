@@ -131,6 +131,8 @@ def cmd_install(args: argparse.Namespace) -> int:
         args.file = str(fetch_flatpakref(args.file))
     source = load_source(args.file)
     if source.is_windows:
+        if args.windows:
+            return install_windows(source, args)
         print(render_windows_help(source))
         return 1
     if source.is_deb:
@@ -239,6 +241,50 @@ def install_appimage(info, args: argparse.Namespace) -> int:
     return 0
 
 
+def install_windows(program, args: argparse.Namespace) -> int:
+    """Set a Windows program up with Lutris or Bottles (``porch install --windows``)."""
+    from porch.core.download import flathub_ref_url
+    from porch.core.windows import (
+        HONESTY,
+        LUTRIS_HONESTY,
+        bottles_installed,
+        lutris_installed,
+        suggest,
+    )
+    from porch.core.wine import BOTTLES_ID, LUTRIS_ID, BottlesInstaller, install_with_lutris
+
+    suggestion = suggest(program)
+    lutris = suggestion.lutris
+    if not program.product_name and suggestion.windows_name:
+        program.product_name = suggestion.windows_name  # "Notepad++", not "npp.8.6.Installer"
+    app_id, helper = (LUTRIS_ID, "Lutris") if lutris else (BOTTLES_ID, "Bottles")
+    print(LUTRIS_HONESTY.format(name=lutris.name) if lutris else f"Note: {HONESTY}")
+    if not ask(f"Set up “{program.name}” with {helper}?", default=True, assume_yes=args.yes):
+        return 1
+    if args.dry_run:
+        print("Dry run: nothing was changed.")
+        return 0
+    if not (lutris_installed() if lutris else bottles_installed()):
+        print(f"{helper} isn't installed yet. Porch installs it first, from Flathub.")
+        stopped = install_flatpak(load_source(fetch_flatpakref(flathub_ref_url(app_id))), args)
+        if stopped:
+            return stopped
+    if lutris:
+        install_with_lutris(lutris)
+        print(f"✔ Lutris is installing {lutris.name}. Follow the steps in its window.")
+        return 0
+    printer = ProgressPrinter()
+    entry = BottlesInstaller().install(program, progress=printer.simple)
+    printer.finish()
+    names = [launcher["name"] for launcher in entry.extra["launchers"]]
+    if names:
+        print(f"✔ {program.name} is set up. In your app menu: {', '.join(names)}")
+    else:
+        print(f"⚠ {program.name}'s installer ran, but Porch didn't find what it installed.")
+        print("  If it's still open, finish it; Porch's Installed Apps can look again.")
+    return 0
+
+
 def install_deb(pkg, args: argparse.Namespace) -> int:
     from porch.core.deb import check_compatibility, find_flathub_alternative
     from porch.core.packagekit import DebInstaller
@@ -279,6 +325,16 @@ def install_deb(pkg, args: argparse.Namespace) -> int:
 def cmd_remove(args: argparse.Namespace) -> int:
     from porch.core.appimage import AppImageInstaller
     from porch.core.packagekit import DebInstaller
+    from porch.core.wine import BottlesInstaller
+
+    bottles = BottlesInstaller()
+    if bottles.installed(args.app_id):
+        question = f"Remove the Windows program {args.app_id} and its Windows space (bottle)?"
+        if not ask(question, default=True, assume_yes=args.yes):
+            return 1
+        entry = bottles.uninstall(args.app_id)
+        print(f"✔ {entry.name} was removed (menu entries and its bottle).")
+        return 0
 
     appimages = AppImageInstaller()
     if appimages.installed(args.app_id):
@@ -462,6 +518,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("install", help="install an app from a downloaded file or link")
     p.add_argument("file", help="a .flatpakref, .flatpak, .AppImage or .deb file")
+    p.add_argument(
+        "--windows",
+        action="store_true",
+        help="a Windows .exe/.msi: set it up with Bottles (or Lutris, for game launchers)",
+    )
     _scope_args(p)
     p.set_defaults(func=cmd_install)
 

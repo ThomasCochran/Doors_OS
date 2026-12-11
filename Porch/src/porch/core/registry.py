@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Porch's own record of apps Flatpak doesn't track (AppImages, .deb packages).
+"""Porch's own record of apps Flatpak doesn't track (AppImages, .deb packages,
+Windows programs set up in Bottles).
 
 Stored as JSON in ``~/.local/share/porch/registry.json``. Writes are atomic
 (write to a temporary file, then rename), so a crash can't corrupt it.
@@ -24,10 +25,10 @@ VERSION = 1
 @dataclass
 class RegistryEntry:
     app_id: str
-    kind: str  # "appimage" or "deb"
+    kind: str  # "appimage", "deb" or "windows"
     name: str
     version: str = ""
-    path: str = ""  # the installed file (AppImage) or package name (deb)
+    path: str = ""  # the installed file (AppImage), package name (deb) or bottle (windows)
     desktop_file: str = ""
     icon: str = ""
     installed_size: int = 0

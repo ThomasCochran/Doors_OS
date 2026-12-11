@@ -8,7 +8,7 @@ and how much space it needs, then installs it. It's the "Next, Next, Finish" ins
 Windows users already know, built for [Doors OS](../README.md) and working on most Linux
 desktops.
 
-> **Version 0.1.0, the first public release.** Porch works, but it's new and still
+> **Version 0.1.2, the first public release.** Porch works, but it's new and still
 > changing a lot. If something looks wrong, see [When something goes wrong](#when-something-goes-wrong).
 
 **Contents:** [Getting Porch](#getting-porch) · [A tour of Porch](#a-tour-of-porch) ·
@@ -93,7 +93,7 @@ the internet; without it Porch says so and gives you a **Try Again** button.
 | `.flatpak` | The whole app in one file, so it works offline. Warns you if it isn't signed |
 | `.AppImage` | Explains that AppImages aren't sandboxed (they can reach all your files), helps if FUSE is missing, keeps it in `~/Applications` and adds it to your app menu |
 | `.deb` (Debian, Ubuntu, Mint, Zorin…) | A clear warning that it gets full access to your computer, the Flathub version instead if there is one, then installs it (asks for your password) |
-| `.exe` / `.msi` (Windows programs) | Suggests the Linux version or a Linux app that does the same job; otherwise offers to run it with Bottles, honestly saying it may not work |
+| `.exe` / `.msi` (Windows programs) | Suggests the Linux version or a Linux app that does the same job; otherwise sets the program up itself with Bottles (its own bottle, installer run, menu entries) or, for game launchers, with Lutris's install script, honestly saying it may not work |
 
 More detail: [AppImages](docs/appimage.md) · [Debian packages](docs/deb.md) ·
 [Windows programs](docs/windows-alternatives.md).
@@ -147,6 +147,7 @@ porch                              # open the main window
 porch FILE                         # open the install window for a file
 porch inspect FILE                 # what is it, what can it access (--json, --offline)
 porch install FILE                 # install it, asking first (--yes, --dry-run, --user/--system)
+porch install --windows FILE.exe   # set a Windows program up with Bottles (or Lutris)
 porch search WORDS                 # find apps on Flathub (--json)
 porch list [WORDS]                 # installed apps (--json)
 porch remove APP_ID                # uninstall (--delete-data also removes its saved data)

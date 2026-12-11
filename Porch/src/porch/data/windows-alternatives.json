@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Windows programs → native Linux versions or alternatives on Flathub. See docs/windows-alternatives.md to contribute.",
+  "description": "Windows programs → native Linux versions, alternatives on Flathub, or a Lutris install script. See docs/windows-alternatives.md to contribute.",
   "apps": [
     {
       "id": "firefox",
@@ -250,7 +250,11 @@
           "name": "Heroic Games Launcher",
           "why": "Plays your Epic and GOG games on Linux"
         }
-      ]
+      ],
+      "lutris": {
+        "slug": "epic-games-store",
+        "name": "Epic Games Store"
+      }
     },
     {
       "id": "gog",
@@ -265,7 +269,11 @@
           "name": "Heroic Games Launcher",
           "why": "Plays your Epic and GOG games on Linux"
         }
-      ]
+      ],
+      "lutris": {
+        "slug": "gog-galaxy",
+        "name": "GOG Galaxy"
+      }
     },
     {
       "id": "battlenet",
@@ -274,13 +282,46 @@
         "battlenet",
         "battle.net"
       ],
-      "alternatives": [
-        {
-          "flathub": "net.lutris.Lutris",
-          "name": "Lutris",
-          "why": "Installs and runs many Windows games"
-        }
-      ]
+      "lutris": {
+        "slug": "battlenet",
+        "name": "Battle.net"
+      }
+    },
+    {
+      "id": "eaapp",
+      "windows_name": "EA app",
+      "match": [
+        "eaapp",
+        "eadesktop",
+        "eaappinstaller"
+      ],
+      "lutris": {
+        "slug": "ea-app",
+        "name": "EA app"
+      }
+    },
+    {
+      "id": "ubisoft",
+      "windows_name": "Ubisoft Connect",
+      "match": [
+        "ubisoftconnect",
+        "uplay"
+      ],
+      "lutris": {
+        "slug": "ubisoft-connect",
+        "name": "Ubisoft Connect"
+      }
+    },
+    {
+      "id": "rockstar",
+      "windows_name": "Rockstar Games Launcher",
+      "match": [
+        "rockstar"
+      ],
+      "lutris": {
+        "slug": "rockstar-games-launcher",
+        "name": "Rockstar Games Launcher"
+      }
     },
     {
       "id": "minecraft",

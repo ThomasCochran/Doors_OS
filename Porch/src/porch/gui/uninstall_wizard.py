@@ -173,6 +173,11 @@ class UninstallWindow(Adw.Window):
 
             callbacks.progress(ProgressInfo(0.5, f"Removing {app.name}"))
             return AppImageInstaller().uninstall(app.app_id)
+        if app.kind == "windows":
+            from porch.core.wine import BottlesInstaller
+
+            callbacks.progress(ProgressInfo(0.5, f"Removing {app.name} and its Windows space"))
+            return BottlesInstaller().uninstall(app.app_id)
         if app.kind == "deb":
             from porch.core.packagekit import DebInstaller
 

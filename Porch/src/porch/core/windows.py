@@ -3,8 +3,10 @@
 
 Linux can't install Windows programs directly. Porch works out which program
 the file is (from its name and the version info inside it) and offers, in
-order: the native Linux version, good alternatives, or running it with
-Bottles, with an honest note that some Windows programs won't work.
+order: the native Linux version, good alternatives, or setting the Windows
+program up itself, with Lutris (game launchers it has a tested script for) or
+Bottles (everything else), and an honest note that some won't work. The
+setting up is done by :mod:`porch.core.wine`.
 """
 
 from __future__ import annotations
@@ -17,12 +19,12 @@ from pathlib import Path
 
 from porch.core.errors import BadFileError, reading
 from porch.core.log import get_logger
+from porch.core.wine import BOTTLES_ID, LUTRIS_ID, LutrisGame, installer_type
 
 log = get_logger("windows")
 
 MZ = b"MZ"
 OLE = bytes.fromhex("D0CF11E0A1B11AE1")
-BOTTLES_ID = "com.usebottles.bottles"
 MIME_TYPES = [
     "application/x-ms-dos-executable",
     "application/x-msdownload",
@@ -31,10 +33,15 @@ MIME_TYPES = [
     "application/x-ms-installer",
 ]
 HONESTY = (
-    "Bottles runs Windows programs using Wine. Many simple programs work well, but some "
-    "don't work at all, especially games with anti-cheat, programs that need special "
-    "drivers, and some big creative suites. If there's a Linux version or a good "
-    "alternative, that's usually the better choice."
+    "Porch sets it up for you with Bottles, which runs Windows programs using Wine. Many "
+    "simple programs work well, but some don't work at all, especially games with "
+    "anti-cheat, programs that need special drivers, and some big creative suites. If "
+    "there's a Linux version or a good alternative, that's usually the better choice."
+)
+LUTRIS_HONESTY = (
+    "Lutris has a tested install script for {name}: Porch starts it, and Lutris downloads "
+    "{name} and sets it up with the fixes it needs. Most games from it work; games with "
+    "anti-cheat sometimes don't."
 )
 NOISE = re.compile(
     r"(setup|installer|install|win(dows)?(32|64)?|x64|x86|amd64|arm64|64bit|32bit|"
@@ -58,6 +65,7 @@ class WindowsProgram:
     description: str = ""
     version: str = ""
     size: int = 0
+    installer_type: str = ""  # "Inno Setup", "Nullsoft.NSIS"… if Porch recognised one
 
     is_bundle = False
     is_appimage = False
@@ -100,6 +108,7 @@ class Suggestion:
     windows_name: str = ""
     native: FlathubApp | None = None
     alternatives: list[FlathubApp] = field(default_factory=list)
+    lutris: LutrisGame | None = None  # set it up with this Lutris install script
 
     @property
     def matched(self) -> bool:
@@ -155,6 +164,7 @@ def read_windows_file(path: str | Path, max_read: int = 256 * 1024 * 1024) -> Wi
             description=info.get("FileDescription", ""),
             version=info.get("ProductVersion", ""),
             size=size,
+            installer_type=installer_type(data),
         )
     if head == OLE or path.suffix.lower() == ".msi":
         return WindowsProgram(str(path), "msi", size=size)
@@ -224,6 +234,7 @@ def suggest(program: WindowsProgram, apps: list[dict] | None = None) -> Suggesti
         app["windows_name"],
         _to_app(app["native"]) if app.get("native") else None,
         [_to_app(a) for a in app.get("alternatives", [])],
+        LutrisGame(app["lutris"]["slug"], app["lutris"]["name"]) if app.get("lutris") else None,
     )
 
 
@@ -240,8 +251,16 @@ def validate_alternatives(apps: list[dict]) -> list[str]:
         problems += [
             f"{where}: missing {key}" for key in ("id", "windows_name", "match") if not app.get(key)
         ]
-        if not app.get("native") and not app.get("alternatives"):
-            problems.append(f"{where}: needs a native app or at least one alternative")
+        if not app.get("native") and not app.get("alternatives") and not app.get("lutris"):
+            problems.append(
+                f"{where}: needs a native app, at least one alternative, or a Lutris script"
+            )
+        lutris = app.get("lutris")
+        if lutris is not None:
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(lutris.get("slug", ""))):
+                problems.append(f"{where}: bad Lutris slug {lutris.get('slug')!r}")
+            if not lutris.get("name"):
+                problems.append(f"{where}: Lutris script without a name")
         for item in [app.get("native")] + list(app.get("alternatives", [])):
             if item is None:
                 continue
@@ -252,10 +271,11 @@ def validate_alternatives(apps: list[dict]) -> list[str]:
     return problems
 
 
-# --- Bottles -------------------------------------------------------------------------------
+# --- Bottles and Lutris -----------------------------------------------------------------
 
 
-def bottles_installed(installers=None) -> bool:
+def flatpak_app_installed(app_id: str, installers=None) -> bool:
+    """Is the Flatpak app ``app_id`` installed, for this user or for everyone?"""
     from porch.core.flatpak_backend import load_flatpak
     from porch.core.installed import default_installers
 
@@ -268,13 +288,21 @@ def bottles_installed(installers=None) -> bool:
             refs = installer.installation.list_installed_refs_by_kind(Flatpak.RefKind.APP, None)
         except Exception:  # noqa: BLE001 - e.g. no system installation
             continue
-        if any(r.get_name() == BOTTLES_ID for r in refs):
+        if any(r.get_name() == app_id for r in refs):
             return True
     return False
 
 
-def open_with_bottles(path: str) -> None:
-    """Hand the file to Bottles (it asks which "bottle" to run it in)."""
+def bottles_installed(installers=None) -> bool:
+    return flatpak_app_installed(BOTTLES_ID, installers)
+
+
+def lutris_installed(installers=None) -> bool:
+    return flatpak_app_installed(LUTRIS_ID, installers)
+
+
+def open_bottles() -> None:
+    """Open Bottles itself (for its one-time setup, which downloads its Windows tools)."""
     from gi.repository import Gio, GLib
 
     from porch.core.errors import PorchError
@@ -283,6 +311,6 @@ def open_with_bottles(path: str) -> None:
     if info is None:
         raise PorchError("Bottles isn't installed.")
     try:
-        info.launch([Gio.File.new_for_path(path)], None)
+        info.launch([], None)
     except GLib.Error as exc:
         raise PorchError("Bottles couldn't be started.", str(exc.message)) from exc
